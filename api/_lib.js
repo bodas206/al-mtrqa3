@@ -134,12 +134,11 @@ export async function saveUsers(data) {
 }
 
 export function studentSafe(u) {
+  const code = u.code || u.username || "";
   return {
     id: u.id,
-    name: u.name,
-    username: u.username,
-    email: u.email || "",
-    phone: u.phone || "",
+    code,
+    username: code,
     active: !!u.active,
     created: u.created || "",
     last_login: u.last_login || "",
@@ -155,7 +154,7 @@ export async function authUser(req, roles = null) {
     const data = await loadUsers();
     const u = data.users.find((x) => x.id === p.sub);
     if (!u || !u.active) return null;
-    return { role: "student", sub: u.id, name: u.name, username: u.username, user: u };
+    return { role: "student", sub: u.id, name: "", username: u.code || u.username || "", user: u };
   }
   return null;
 }

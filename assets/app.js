@@ -1,10 +1,24 @@
 /* ============================================================
-   Al-Mtrqa3 — student app
+   RA7 — student app
    ============================================================ */
 (() => {
   'use strict';
 
   const TOKEN_KEY = 'mtrqa3_token';
+
+  const GEN_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function formatCode(v) {
+    const c = normCode(v);
+    return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : String(v || '').toUpperCase();
+  }
+  function genCode() {
+    const arr = new Uint32Array(12);
+    crypto.getRandomValues(arr);
+    let s = '';
+    for (let i = 0; i < arr.length; i++) s += GEN_CHARS[arr[i] % GEN_CHARS.length];
+    return formatCode(s);
+  }
 
   const SUBJECTS = [
     { id: '2296', ar: 'المحاسبة التكاليفية', base: 'Cost Accounting', mode: 'online', icon: 'cost', teacher: 'Ahmed Tarek' },
@@ -60,17 +74,16 @@
   const HERO_ART = `
   <svg viewBox="0 0 320 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
-      <linearGradient id="hTeal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ff0df"/><stop offset="1" stop-color="#159d87"/></linearGradient>
-      <linearGradient id="hViolet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#aea6ff"/><stop offset="1" stop-color="#5f5adb"/></linearGradient>
-      <linearGradient id="hWhite" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#dbe9f0"/></linearGradient>
-      <radialGradient id="hGold" cx=".32" cy=".28" r=".8"><stop stop-color="#fff3cf"/><stop offset=".45" stop-color="#f0b24a"/><stop offset="1" stop-color="#b06e13"/></radialGradient>
-      <radialGradient id="hGlow" cx=".5" cy=".5" r=".5"><stop stop-color="#57d9c3" stop-opacity=".55"/><stop offset="1" stop-color="#57d9c3" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hWhite" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient>
+      <linearGradient id="hGray" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bdbdbd"/><stop offset="1" stop-color="#6b6b6b"/></linearGradient>
+      <linearGradient id="hDark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3a3a3a"/><stop offset="1" stop-color="#111111"/></linearGradient>
+      <radialGradient id="hGlow" cx=".5" cy=".5" r=".5"><stop stop-color="#ffffff" stop-opacity=".2"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
     </defs>
-    <ellipse cx="164" cy="226" rx="112" ry="14" fill="#03131b" opacity=".45"/>
+    <ellipse cx="164" cy="226" rx="112" ry="14" fill="#000" opacity=".5"/>
     <circle cx="238" cy="52" r="58" fill="url(#hGlow)"/>
     <g class="float-slower">
       <g transform="rotate(9 160 118)">
-        <rect x="70" y="38" width="170" height="112" rx="24" fill="#ffffff" fill-opacity=".09" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.5"/>
+        <rect x="70" y="38" width="170" height="112" rx="24" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".28" stroke-width="1.5"/>
         <rect x="86" y="54" width="54" height="10" rx="5" fill="#ffffff" fill-opacity=".22"/>
         <rect x="86" y="74" width="112" height="8" rx="4" fill="#ffffff" fill-opacity=".13"/>
         <rect x="86" y="90" width="86" height="8" rx="4" fill="#ffffff" fill-opacity=".13"/>
@@ -78,7 +91,7 @@
     </g>
     <g class="float-slow">
       <g transform="rotate(-6 158 122)">
-        <rect x="62" y="52" width="176" height="114" rx="25" fill="url(#hViolet)"/>
+        <rect x="62" y="52" width="176" height="114" rx="25" fill="url(#hGray)"/>
         <rect x="62" y="52" width="176" height="114" rx="25" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
         <rect x="80" y="70" width="42" height="42" rx="14" fill="#ffffff" fill-opacity=".22"/>
         <path d="M92 92l7-9 5 6 4-4 6 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -91,20 +104,20 @@
       <g transform="rotate(3 160 138)">
         <rect x="54" y="76" width="184" height="118" rx="26" fill="url(#hWhite)"/>
         <rect x="54" y="76" width="184" height="118" rx="26" fill="none" stroke="#ffffff" stroke-width="1.5"/>
-        <rect x="74" y="96" width="46" height="46" rx="15" fill="url(#hTeal)"/>
+        <rect x="74" y="96" width="46" height="46" rx="15" fill="url(#hDark)"/>
         <path d="M97 108v22M88 122l9 9 9-9" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="132" y="100" width="84" height="11" rx="5.5" fill="#16394a" fill-opacity=".82"/>
-        <rect x="132" y="119" width="56" height="8" rx="4" fill="#16394a" fill-opacity=".28"/>
-        <rect x="74" y="156" width="86" height="20" rx="10" fill="#0f7d6e" fill-opacity=".14"/>
-        <rect x="82" y="163" width="42" height="6" rx="3" fill="#0f7d6e" fill-opacity=".65"/>
-        <circle cx="206" cy="164" r="14" fill="url(#hTeal)" opacity=".9"/>
+        <rect x="132" y="100" width="84" height="11" rx="5.5" fill="#141414" fill-opacity=".86"/>
+        <rect x="132" y="119" width="56" height="8" rx="4" fill="#141414" fill-opacity=".28"/>
+        <rect x="74" y="156" width="86" height="20" rx="10" fill="#141414" fill-opacity=".1"/>
+        <rect x="82" y="163" width="42" height="6" rx="3" fill="#141414" fill-opacity=".55"/>
+        <circle cx="206" cy="164" r="14" fill="url(#hDark)" opacity=".92"/>
         <path d="M200 164l4 4 8-8" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     </g>
     <g class="float-slower" style="animation-delay:-1s">
-      <circle cx="52" cy="62" r="19" fill="url(#hGold)"/>
+      <circle cx="52" cy="62" r="19" fill="url(#hGray)"/>
       <circle cx="48" cy="56" r="6" fill="#fff" fill-opacity=".35"/>
-      <circle cx="270" cy="190" r="12" fill="url(#hTeal)" opacity=".85"/>
+      <circle cx="270" cy="190" r="12" fill="url(#hDark)" opacity=".85"/>
       <circle cx="264" cy="28" r="21" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="6"/>
     </g>
   </svg>`;
@@ -241,18 +254,17 @@
     hideBoot();
     state.view = 'home';
     state.subjectId = null;
-    setTimeout(() => { const u = $('#login-username'); if (u) u.focus(); }, 60);
+    setTimeout(() => { const u = $('#login-code'); if (u) u.focus(); }, 60);
   }
 
   async function doLogin(e) {
     e.preventDefault();
     const errEl = $('#login-error');
     const btn = $('#login-submit');
-    const username = $('#login-username').value.trim();
-    const password = $('#login-password').value;
+    const code = normCode($('#login-code').value);
     errEl.classList.add('hidden');
-    if (!username || !password) {
-      errEl.textContent = 'اكتب اسم المستخدم وكلمة السر';
+    if (!code) {
+      errEl.textContent = 'اكتب كود التفعيل';
       errEl.classList.remove('hidden');
       return;
     }
@@ -260,12 +272,12 @@
     btn.disabled = true;
     btn.innerHTML = '<span>جاري الدخول…</span>';
     try {
-      const r = await api('/api/auth', { method: 'POST', body: { action: 'login', username, password } });
+      const r = await api('/api/auth', { method: 'POST', body: { action: 'login', code } });
       state.token = r.token;
       state.user = r.user;
       state.expired = false;
       localStorage.setItem(TOKEN_KEY, r.token);
-      $('#login-password').value = '';
+      $('#login-code').value = '';
       await enterApp();
     } catch (err) {
       errEl.textContent = err.message || 'تعذّر تسجيل الدخول';
@@ -293,11 +305,11 @@
     $('#login-view').classList.add('hidden');
     $('#app-view').classList.remove('hidden');
     const u = state.user || {};
-    $('#user-name').textContent = u.name || u.username || 'طالب';
-    const initial = String(u.name || u.username || 'ط').trim().charAt(0) || 'ط';
-    const av = $('#user-avatar');
-    av.textContent = initial;
-    av.title = u.name || '';
+    const code = formatCode(u.code || u.username || '');
+    const codeEl = $('#user-code');
+    if (codeEl) codeEl.textContent = code;
+    const chip = $('#user-chip');
+    if (chip) chip.title = 'كود التفعيل: ' + code;
     hideBoot();
     await loadContent(true).catch(() => {});
     applyRoute();
@@ -382,11 +394,8 @@
 
   function renderHome() {
     const home = $('#home-view');
-    const subject = $('#subject-view');
-    $('#subject-view').classList.add('hidden');
     home.classList.remove('hidden');
-    const u = state.user || {};
-    const firstName = String(u.name || '').trim().split(/\s+/)[0] || 'طالب';
+    $('#subject-view').classList.add('hidden');
 
     if (!state.content) {
       home.innerHTML = `
@@ -430,7 +439,7 @@
       <section class="hero">
         <div class="hero-copy">
           <span class="hero-pill"><span class="pulse-dot"></span> <span dir="ltr" lang="en">Powered By RA7</span></span>
-          <h1>أهلًا، <span>${esc(firstName)}</span> 👋</h1>
+          <h1>أهلًا بيك <span>👋</span></h1>
           <p>مواد تجارة إنجليزي للفرقة التالتة الترم الأول</p>
           <div class="hero-stats">
             <div class="hstat"><strong>10</strong><span>مواد</span></div>
@@ -698,15 +707,18 @@
   /* ----------------------------------------------------------- events -- */
   function bindGlobal() {
     $('#login-form').addEventListener('submit', doLogin);
-    $('#login-eye').addEventListener('click', () => {
-      const inp = $('#login-password');
-      const btn = $('#login-eye');
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      btn.classList.toggle('on', show);
-      btn.title = show ? 'إخفاء كلمة السر' : 'إظهار كلمة السر';
-      inp.focus();
-    });
+    const codeInp = $('#login-code');
+    if (codeInp) {
+      codeInp.addEventListener('input', () => {
+        const pos = codeInp.selectionStart;
+        const before = codeInp.value;
+        const clean = formatCode(before);
+        if (clean !== before) {
+          codeInp.value = clean;
+          try { codeInp.setSelectionRange(Math.min(clean.length, pos + (clean.length - before.length)), Math.min(clean.length, pos + (clean.length - before.length))); } catch { /* ignore */ }
+        }
+      });
+    }
     $('#logout-btn').addEventListener('click', logout);
     $('#home-brand').addEventListener('click', () => navigate(null));
     $('#viewer-close').addEventListener('click', closeViewer);

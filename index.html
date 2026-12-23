@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RA7 — مواد تجارة إنجليزي للفرقة الثالثة</title>
   <meta name="description" content="RA7 — Powered By RA7 · مواد تجارة إنجليزي للفرقة الثالثة الترم الأول.">
-  <meta name="theme-color" content="#0f2d3a">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
@@ -28,36 +28,19 @@
   <!-- student login -->
   <section id="login-view" class="login-view hidden">
     <div class="login-wrap">
-      <div class="brand brand-lg">
-        <span class="logo3d"><img src="/assets/favicon.svg" alt="RA7"></span>
-        <span class="brand-text">
-          <strong>RA7</strong>
-          <small dir="ltr" lang="en">Powered By RA7</small>
-        </span>
-      </div>
-
       <div class="login-card">
         <div class="login-head">
           <div class="login-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
           </div>
           <h1>تسجيل دخول الطلاب</h1>
-          <p>ادخل ببيانات حسابك للوصول إلى المواد</p>
+          <p>ادخل بكود التفعيل بتاعك للوصول إلى المواد</p>
         </div>
 
-        <form id="login-form" novalidate autocomplete="on">
+        <form id="login-form" novalidate autocomplete="off">
           <label class="field">
-            <span>اسم المستخدم</span>
-            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="اسم المستخدم" required>
-          </label>
-          <label class="field">
-            <span>كلمة السر</span>
-            <span class="pw-wrap">
-              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-              <button type="button" id="login-eye" class="pw-eye" aria-label="إظهار كلمة السر" title="إظهار كلمة السر">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
-              </button>
-            </span>
+            <span>كود التفعيل</span>
+            <input id="login-code" name="code" type="text" inputmode="latin" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX-XXXX-XXXX" dir="ltr" required>
           </label>
           <div id="login-error" class="form-error hidden" role="alert"></div>
           <button type="submit" id="login-submit" class="btn btn-primary btn-lg">
@@ -67,12 +50,15 @@
         </form>
 
         <div class="login-foot">
-          <span>الحساب بتاعك مش موجود؟ الإدارة هي اللي بتنشئ الحسابات.</span>
+          <span>معندكش كود تفعيل؟ الإدارة هي اللي بتصدر الأكواد.</span>
           <a href="/admin">دخول الإدارة</a>
         </div>
       </div>
 
-      <p class="login-note">RA7 · مواد تجارة إنجليزي للفرقة الثالثة الترم الأول</p>
+      <div class="brand brand-foot">
+        <strong>RA7</strong>
+        <small dir="ltr" lang="en">Powered By RA7</small>
+      </div>
     </div>
   </section>
 
@@ -89,10 +75,12 @@
         </button>
 
         <div class="topbar-actions">
-          <div class="user-chip" title="الطالب">
-            <span class="user-avatar" id="user-avatar">ط</span>
-            <span class="user-name" id="user-name"></span>
-          </div>
+          <span class="user-chip" id="user-chip" title="كود التفعيل">
+            <span class="user-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.6"/><path d="M10.6 12.4L19 4"/><path d="M16 7l2.2 2.2"/><path d="M13.4 9.6l2 2"/></svg>
+            </span>
+            <span class="user-code" id="user-code" dir="ltr"></span>
+          </span>
           <button class="icon-btn" id="logout-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>
           </button>
@@ -106,7 +94,10 @@
     </main>
 
     <footer class="site-footer">
-      <span dir="ltr" lang="en">Powered By RA7</span>
+      <span class="footer-brand">
+        <strong>RA7</strong>
+        <small dir="ltr" lang="en">Powered By RA7</small>
+      </span>
     </footer>
   </div>
 
@@ -133,6 +124,6 @@
 
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
 
-  <script src="/assets/app.js" defer></script>
+  <script src="/assets/app.js?v=ra7-2" defer></script>
 </body>
 </html>

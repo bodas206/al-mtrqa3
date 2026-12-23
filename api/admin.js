@@ -1,14 +1,42 @@
-// Al-Mtrqa3 — admin console API (separate login from students).
-// Admin can create / edit / deactivate / delete platform students and view their passwords.
+// Al-Mtrqa3 / RA7 — admin console API (separate login from students).
+// Admin logs in with a code; every student is just an activation code (no personal data).
 import crypto from "node:crypto";
 import {
   json, readBody, loadUsers, saveUsers, signToken, authUser, safeEqual, studentSafe,
 } from "./_lib.js";
 
-const USERNAME_RE = /^[A-Za-z0-9._-]{3,24}$/;
+// Codes: 12 chars from an unambiguous alphabet (no 0/O/1/I) -> A7K9-M2QX-4RTB
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_ALPHA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const SUPER_CODE = CODE_CHARS;
 
 function clean(v) {
   return String(v ?? "").trim();
+}
+
+export function normCode(v) {
+  return String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function formatCode(v) {
+  const c = normCode(v);
+  return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : c;
+}
+
+function validCode(v) {
+  const c = normCode(v);
+  return c.length === 12 && [...c].every((ch) => SUPER_CODE.includes(ch));
+}
+
+function genCode(taken = new Set()) {
+  for (let tries = 0; tries < 40; tries++) {
+    const bytes = crypto.randomBytes(12);
+    let s = "";
+    for (let i = 0; i < 12; i++) s += CODE_ALPHA[bytes[i] % CODE_ALPHA.length];
+    const f = formatCode(s);
+    if (!taken.has(normCode(f))) return f;
+  }
+  throw new Error("code generation failed");
 }
 
 export default async function handler(req, res) {
@@ -18,30 +46,32 @@ export default async function handler(req, res) {
 
   // ------------------------------------------------------------- login ----
   if (action === "login") {
-    const au = (process.env.ADMIN_USER || "").trim();
-    const ap = (process.env.ADMIN_PASSWORD || "").trim();
-    if (!au || !ap) return json(res, 503, { error: "ADMIN_USER / ADMIN_PASSWORD غير مضبوطين على الخادم" });
-    const okUser = safeEqual(clean(b.username).toLowerCase(), au.toLowerCase());
-    const okPass = safeEqual(String(b.password ?? ""), ap);
-    if (!okUser || !okPass) return json(res, 401, { error: "بيانات دخول الإدارة غير صحيحة" });
+    const ac = normCode(process.env.ADMIN_CODE ?? process.env.ADMIN_PASSWORD ?? "");
+    if (!ac) return json(res, 503, { error: "ADMIN_CODE غير مضبوط على الخادم" });
+    const given = normCode(b.code ?? b.password ?? "");
+    if (!given || !safeEqual(given, ac)) {
+      return json(res, 401, { error: "كود الإدارة غير صحيح" });
+    }
     const token = signToken({ role: "admin", sub: "admin", name: "الإدارة" }, 7);
-    return json(res, 200, { ok: true, token, admin: { name: "الإدارة", username: au } });
+    return json(res, 200, { ok: true, token, admin: { name: "الإدارة" } });
   }
 
   // ------------------------------------------------- everything else ------
   const me = await authUser(req, ["admin"]);
-  if (!me) return json(res, 401, { error: "مطلوب تسجيل دخول الإدارة" });
+  if (!me) return json(res, 401, { error: "مطلوب كود الإدارة" });
 
   try {
     const data = await loadUsers();
-    let users = data.users;
+    const users = data.users;
+    // legacy records may still carry a username/name — codes win
+    const codeOf = (u) => formatCode(u.code ?? u.username ?? "");
 
     if (action === "users") {
       const list = [...users].sort((a, b2) => String(b2.created || "").localeCompare(String(a.created || "")));
       return json(res, 200, {
         ok: true,
         updated: data.updated || null,
-        users: list.map((u) => ({ ...studentSafe(u), password: u.password || "" })),
+        users: list.map((u) => ({ ...studentSafe(u), code: codeOf(u) })),
         stats: {
           total: users.length,
           active: users.filter((u) => u.active).length,
@@ -51,77 +81,72 @@ export default async function handler(req, res) {
     }
 
     if (action === "add") {
-      const name = clean(b.name);
-      const username = clean(b.username);
-      const password = String(b.password ?? "");
-      const phone = clean(b.phone);
-      const email = clean(b.email);
-      if (name.length < 2) return json(res, 400, { error: "اكتب اسم الطالب" });
-      if (!USERNAME_RE.test(username)) return json(res, 400, { error: "اسم المستخدم 3–24 حرفًا إنجليزيًا أو أرقامًا أو . _ -" });
-      if (password.length < 6) return json(res, 400, { error: "كلمة السر 6 أحرف على الأقل" });
-      if (users.some((u) => String(u.username || "").toLowerCase() === username.toLowerCase())) {
-        return json(res, 409, { error: "اسم المستخدم مستخدم بالفعل" });
+      const raw = clean(b.code ?? "");
+      let code;
+      if (raw) {
+        if (!validCode(raw)) return json(res, 400, { error: "الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)" });
+        code = formatCode(raw);
+        if (users.some((u) => normCode(u.code ?? u.username) === normCode(code))) {
+          return json(res, 409, { error: "الكود مستخدم بالفعل" });
+        }
+      } else if (b.generate === false) {
+        return json(res, 400, { error: "اكتب الكود أو اطلب توليده تلقائيًا" });
+      } else {
+        code = genCode(new Set(users.map((u) => normCode(u.code ?? u.username))));
       }
-      if (email && users.some((u) => u.email && String(u.email).toLowerCase() === email.toLowerCase())) {
-        return json(res, 409, { error: "البريد مستخدم بالفعل" });
+      const count = b.count !== undefined ? Math.max(1, Math.min(50, Number(b.count) || 1)) : 1;
+      if (count > 1 && !raw) {
+        const taken = new Set(users.map((u) => normCode(u.code ?? u.username)));
+        const created = [];
+        for (let i = 0; i < count; i++) {
+          const c = genCode(taken);
+          taken.add(normCode(c));
+          const u = {
+            id: "u_" + crypto.randomBytes(5).toString("hex"),
+            code: c,
+            active: true,
+            created: new Date().toISOString(),
+            last_login: "",
+          };
+          users.push(u);
+          created.push({ ...studentSafe(u), code: c });
+        }
+        await saveUsers(data);
+        return json(res, 200, { ok: true, users: created, user: created[0] });
       }
       const u = {
         id: "u_" + crypto.randomBytes(5).toString("hex"),
-        name, username, password, phone, email,
+        code,
         active: true,
         created: new Date().toISOString(),
         last_login: "",
       };
       users.push(u);
       await saveUsers(data);
-      return json(res, 200, { ok: true, user: { ...studentSafe(u), password: u.password } });
+      return json(res, 200, { ok: true, user: { ...studentSafe(u), code } });
     }
 
     if (action === "update") {
       const id = clean(b.id);
       const u = users.find((x) => x.id === id);
-      if (!u) return json(res, 404, { error: "الطالب غير موجود" });
-      if (b.username !== undefined) {
-        const username = clean(b.username);
-        if (!USERNAME_RE.test(username)) return json(res, 400, { error: "اسم المستخدم 3–24 حرفًا إنجليزيًا أو أرقامًا" });
-        const dup = users.find((x) => x.id !== id && String(x.username || "").toLowerCase() === username.toLowerCase());
-        if (dup) return json(res, 409, { error: "اسم المستخدم مستخدم بالفعل" });
-        u.username = username;
-      }
-      if (b.name !== undefined) {
-        const name = clean(b.name);
-        if (name.length < 2) return json(res, 400, { error: "اكتب اسم الطالب" });
-        u.name = name;
-      }
-      if (b.phone !== undefined) u.phone = clean(b.phone);
-      if (b.email !== undefined) {
-        const email = clean(b.email);
-        if (email && email.toLowerCase() !== String(u.email || "").toLowerCase() &&
-            users.some((x) => x.id !== id && x.email && String(x.email).toLowerCase() === email.toLowerCase())) {
-          return json(res, 409, { error: "البريد مستخدم بالفعل" });
-        }
-        u.email = email;
+      if (!u) return json(res, 404, { error: "الكود غير موجود" });
+      if (b.code !== undefined) {
+        const raw = clean(b.code);
+        if (!validCode(raw)) return json(res, 400, { error: "الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)" });
+        const code = formatCode(raw);
+        const dup = users.find((x) => x.id !== id && normCode(x.code ?? x.username) === normCode(code));
+        if (dup) return json(res, 409, { error: "الكود مستخدم بالفعل" });
+        u.code = code;
       }
       if (b.active !== undefined) u.active = !!b.active;
       await saveUsers(data);
-      return json(res, 200, { ok: true, user: { ...studentSafe(u), password: u.password } });
-    }
-
-    if (action === "password") {
-      const id = clean(b.id);
-      const password = String(b.password ?? "");
-      if (password.length < 6) return json(res, 400, { error: "كلمة السر 6 أحرف على الأقل" });
-      const u = users.find((x) => x.id === id);
-      if (!u) return json(res, 404, { error: "الطالب غير موجود" });
-      u.password = password;
-      await saveUsers(data);
-      return json(res, 200, { ok: true, user: { ...studentSafe(u), password: u.password } });
+      return json(res, 200, { ok: true, user: { ...studentSafe(u), code: codeOf(u) } });
     }
 
     if (action === "delete") {
       const id = clean(b.id);
       const idx = users.findIndex((x) => x.id === id);
-      if (idx < 0) return json(res, 404, { error: "الطالب غير موجود" });
+      if (idx < 0) return json(res, 404, { error: "الكود غير موجود" });
       users.splice(idx, 1);
       await saveUsers(data);
       return json(res, 200, { ok: true });

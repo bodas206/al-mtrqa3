@@ -1,8 +1,13 @@
-// Al-Mtrqa3 — student auth (login / me). Accounts are created by the admin.
+// Al-Mtrqa3 / RA7 — student auth (login / me). Accounts are created by the admin.
+// Every student logs in with a single activation code (role: student, code: "XXXX-XXXX-XXXX").
 import {
   json, readBody, loadUsers, saveUsers, signToken, verifyToken, bearer,
   authUser, studentSafe,
 } from "./_lib.js";
+
+export function normCode(v) {
+  return String(v ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "method not allowed" });
@@ -10,22 +15,16 @@ export default async function handler(req, res) {
   const action = String(b.action || "login");
 
   if (action === "login") {
-    const ident = String(b.username || "").trim().toLowerCase();
-    const password = String(b.password || "");
-    if (!ident || !password) return json(res, 400, { error: "أدخل اسم المستخدم وكلمة السر" });
+    const code = normCode(b.code ?? b.username ?? "");
+    if (!code) return json(res, 400, { error: "أدخل كود التفعيل" });
     try {
       const data = await loadUsers();
-      const u = data.users.find(
-        (x) => String(x.username || "").toLowerCase() === ident ||
-               (x.email && String(x.email).toLowerCase() === ident)
-      );
-      if (!u || String(u.password) !== password) {
-        return json(res, 401, { error: "اسم المستخدم أو كلمة السر غير صحيحة" });
-      }
-      if (!u.active) return json(res, 403, { error: "الحساب موقوف — تواصل مع الإدارة" });
+      const u = data.users.find((x) => normCode(x.code ?? x.username) === code);
+      if (!u) return json(res, 401, { error: "كود التفعيل غير صحيح" });
+      if (!u.active) return json(res, 403, { error: "الكود موقوف — تواصل مع الإدارة" });
       u.last_login = new Date().toISOString();
       try { await saveUsers(data); } catch { /* non-fatal */ }
-      const token = signToken({ role: "student", sub: u.id, name: u.name, username: u.username }, 30);
+      const token = signToken({ role: "student", sub: u.id }, 30);
       return json(res, 200, { ok: true, token, user: studentSafe(u) });
     } catch (e) {
       return json(res, 500, { error: "تعذّر تسجيل الدخول الآن، حاول مرة أخرى", detail: String(e.message || e).slice(0, 140) });

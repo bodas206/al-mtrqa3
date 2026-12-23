@@ -1,12 +1,11 @@
 /* ============================================================
-   Al-Mtrqa3 — admin console
+   RA7 — admin console
    ============================================================ */
 (() => {
   'use strict';
 
   const TOKEN_KEY = 'mtrqa3_admin_token';
-  const USERNAME_RE = /^[A-Za-z0-9._-]{3,24}$/;
-  const GEN_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const svg = (inner) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 
@@ -31,12 +30,11 @@
   };
   const ICON_PULL = svg('<path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M5 19h14"/>');
   const ICON = {
-    total: svg('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.5-3.5 3-5.6 6.5-5.6s6 2.1 6.5 5.6"/><circle cx="17.5" cy="9" r="2.6"/><path d="M16.5 14.4c2.8.2 4.6 1.9 5 4.6"/>'),
+    total: svg('<circle cx="8" cy="15" r="3.6"/><path d="M10.6 12.4L19 4"/><path d="M16 7l2.2 2.2"/><path d="M13.4 9.6l2 2"/>'),
     active: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16.2 9.5"/>'),
     inactive: svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7"/><path d="M15.5 8.5l-7 7"/>'),
     copy: svg('<rect x="8" y="8" width="11" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-6A2.5 2.5 0 0 0 5 6.5v8A2.5 2.5 0 0 0 7.5 17H8"/>'),
     edit: svg('<path d="M4 20l1-4.2L16.4 4.4a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20Z"/><path d="M14.5 6.5l3 3"/>'),
-    key: svg('<circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19.5 4"/><path d="M16.5 7l2.4 2.4"/><path d="M14 9.5l2 2"/>'),
     trash: svg('<path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l.9 12.2a1.5 1.5 0 0 0 1.5 1.3h6.2a1.5 1.5 0 0 0 1.5-1.3L17.5 7"/><path d="M10 11v5.5"/><path d="M14 11v5.5"/>'),
     check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     alert: svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.2" r=".9" fill="currentColor" stroke="none"/>'),
@@ -44,11 +42,11 @@
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let users = [];
   let busy = false;
   let content = null;
-  let contentLoading = false;
   const syncState = {};
   const pollers = {};
   const pollFails = {};
@@ -59,6 +57,7 @@
 
   function toast(msg, type = 'info', ms = 3800) {
     const root = $('#toast-root');
+    if (!root) return;
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     const ic = type === 'success' ? ICON.check : type === 'error' ? ICON.alert : ICON.info;
@@ -78,14 +77,17 @@
     }
   }
 
-  function genPassword() {
-    const arr = new Uint32Array(10);
+  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function formatCode(v) {
+    const c = normCode(v);
+    return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : String(v || '').toUpperCase();
+  }
+  function genCode() {
+    const arr = new Uint32Array(12);
     crypto.getRandomValues(arr);
     let s = '';
-    for (let i = 0; i < arr.length; i++) s += GEN_CHARS[arr[i] % GEN_CHARS.length];
-    // make sure it always has a letter and a digit
-    if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) return genPassword();
-    return s;
+    for (let i = 0; i < arr.length; i++) s += CODE_CHARS[arr[i] % CODE_CHARS.length];
+    return formatCode(s);
   }
 
   async function copyText(text) {
@@ -168,7 +170,7 @@
 
   function courseRowHTML(s) {
     const st = syncState[s.id] || {};
-    const busy = !!st.busy;
+    const isBusy = !!st.busy;
     const stats = courseStats(s.id);
     const modeAr = s.mode === 'online' ? 'أونلاين' : 'أوفلاين';
     const msg = st.message || '';
@@ -184,8 +186,8 @@
           </small>
         </div>
         <div class="course-row-side">
-          <button type="button" class="btn btn-pull course-pull ${busy ? 'is-loading' : ''}" data-pull="${s.id}" ${busy ? 'disabled' : ''}>
-            ${busy ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>` : `${ICON_PULL}<span>شد</span>`}
+          <button type="button" class="btn btn-pull course-pull ${isBusy ? 'is-loading' : ''}" data-pull="${s.id}" ${isBusy ? 'disabled' : ''}>
+            ${isBusy ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>` : `${ICON_PULL}<span>شد</span>`}
           </button>
           <span class="course-status ${st.state === 'error' ? 'is-error' : st.state === 'done' ? 'is-done' : ''} ${msg ? '' : 'hidden'}" data-course-status="${s.id}">${esc(msg)}</span>
         </div>
@@ -203,11 +205,11 @@
     const row = $(`.course-row[data-course="${id}"]`);
     if (!row) return;
     const btn = $('[data-pull]', row);
-    const busy = !!st.busy;
+    const isBusy = !!st.busy;
     if (btn) {
-      btn.disabled = busy;
-      btn.classList.toggle('is-loading', busy);
-      btn.innerHTML = busy
+      btn.disabled = isBusy;
+      btn.classList.toggle('is-loading', isBusy);
+      btn.innerHTML = isBusy
         ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>`
         : `${ICON_PULL}<span>شد</span>`;
     }
@@ -323,7 +325,7 @@
     const err = $('#admin-login-error');
     if (message) { err.textContent = message; err.classList.remove('hidden'); }
     else err.classList.add('hidden');
-    setTimeout(() => { const u = $('#admin-username'); if (u) u.focus(); }, 60);
+    setTimeout(() => { const u = $('#admin-code'); if (u) u.focus(); }, 60);
   }
 
   function showApp() {
@@ -336,8 +338,7 @@
     $$('dialog[open]').forEach((d) => { try { d.close(); } catch { /* ignore */ } });
   }
 
-  function $$(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
-
+  /* ------------------------------------------------------------ users -- */
   async function refreshUsers(showErr = true) {
     try {
       const data = await adminApi({ action: 'users' });
@@ -345,7 +346,7 @@
       render();
       return true;
     } catch (e) {
-      if (showErr && e.status !== 401) toast(e.message || 'تعذّر تحميل الطلاب', 'error');
+      if (showErr && e.status !== 401) toast(e.message || 'تعذّر تحميل الأكواد', 'error');
       return false;
     }
   }
@@ -359,7 +360,7 @@
 
     const updated = $('#users-updated');
     const stamps = users.map((u) => u.last_login || u.created).filter(Boolean).sort();
-    updated.textContent = total ? `عدد الطلاب: ${total} · آخر تحديث للقائمة: ${fmtDate(stamps[stamps.length - 1])}` : 'مفيش طلاب مسجلين';
+    updated.textContent = total ? `عدد الأكواد: ${total} · آخر تحديث للقائمة: ${fmtDate(stamps[stamps.length - 1])}` : 'مفيش أكواد مسجلة';
 
     const tbody = $('#users-body');
     const empty = $('#users-empty');
@@ -370,28 +371,17 @@
     }
     empty.classList.add('hidden');
     tbody.innerHTML = users.map((u) => {
-      const initial = String(u.name || u.username || 'ط').trim().charAt(0) || 'ط';
-      const contacts = [
-        u.phone ? `<span dir="ltr">${esc(u.phone)}</span>` : '',
-        u.email ? `<span dir="ltr">${esc(u.email)}</span>` : '',
-      ].join('') || '—';
+      const code = formatCode(u.code || u.username || '');
       return `
         <tr data-id="${esc(u.id)}">
           <td>
-            <div class="stu-cell">
-              <span class="stu-av">${esc(initial)}</span>
-              <div><strong>${esc(u.name)}</strong><small>@${esc(u.username)}</small></div>
-            </div>
-          </td>
-          <td>
             <div class="pw-cell">
-              <code class="pw-code" title="${esc(u.password)}">${esc(u.password)}</code>
-              <button type="button" class="mini-btn" data-act="copy" title="نسخ كلمة السر" aria-label="نسخ كلمة السر">${ICON.copy}</button>
+              <code class="pw-code code-big" title="${esc(code)}">${esc(code)}</code>
+              <button type="button" class="mini-btn" data-act="copy" title="نسخ الكود" aria-label="نسخ الكود">${ICON.copy}</button>
             </div>
           </td>
-          <td><div class="contact-cell">${contacts}</div></td>
           <td>
-            <label class="switch" title="${u.active ? 'الحساب نشط — اضغط للإيقاف' : 'الحساب موقوف — اضغط للتنشيط'}">
+            <label class="switch" title="${u.active ? 'الكود نشط — اضغط للإيقاف' : 'الكود موقوف — اضغط للتنشيط'}">
               <input type="checkbox" data-act="toggle" ${u.active ? 'checked' : ''}>
               <span class="switch-track"></span>
               <span class="switch-label">${u.active ? 'نشط' : 'موقوف'}</span>
@@ -400,9 +390,8 @@
           <td style="white-space:nowrap;color:var(--muted);font-size:.76rem">${esc(fmtDate(u.last_login))}</td>
           <td>
             <div class="row-actions">
-              <button type="button" class="mini-btn" data-act="edit" title="تعديل البيانات" aria-label="تعديل البيانات">${ICON.edit}</button>
-              <button type="button" class="mini-btn" data-act="pw" title="تغيير كلمة السر" aria-label="تغيير كلمة السر">${ICON.key}</button>
-              <button type="button" class="mini-btn danger" data-act="delete" title="حذف الطالب" aria-label="حذف الطالب">${ICON.trash}</button>
+              <button type="button" class="mini-btn" data-act="edit" title="تعديل الكود" aria-label="تعديل الكود">${ICON.edit}</button>
+              <button type="button" class="mini-btn danger" data-act="delete" title="حذف الكود" aria-label="حذف الكود">${ICON.trash}</button>
             </div>
           </td>
         </tr>`;
@@ -416,11 +405,10 @@
     e.preventDefault();
     const err = $('#admin-login-error');
     const btn = $('#admin-login-btn');
-    const username = $('#admin-username').value.trim();
-    const password = $('#admin-password').value;
+    const code = $('#admin-code').value.trim();
     err.classList.add('hidden');
-    if (!username || !password) {
-      err.textContent = 'اكتب اسم المستخدم وكلمة السر';
+    if (!code) {
+      err.textContent = 'اكتب كود الإدارة';
       err.classList.remove('hidden');
       return;
     }
@@ -428,12 +416,12 @@
     btn.disabled = true;
     btn.innerHTML = '<span>جاري الدخول…</span>';
     try {
-      const r = await adminApi({ action: 'login', username, password });
+      const r = await adminApi({ action: 'login', code });
       token = r.token;
       localStorage.setItem(TOKEN_KEY, token);
-      $('#admin-password').value = '';
+      $('#admin-code').value = '';
       showApp();
-      await Promise.all([refreshUsers(false), loadContent(true)]);
+      await Promise.all([refreshUsers(true), loadContent(true)]);
     } catch (ex) {
       err.textContent = ex.message || 'تعذّر تسجيل الدخول';
       err.classList.remove('hidden');
@@ -459,23 +447,32 @@
   async function doAdd(e) {
     e.preventDefault();
     if (busy) return;
-    const name = $('#add-name').value.trim();
-    const username = $('#add-username').value.trim();
-    const password = $('#add-password').value;
-    const phone = $('#add-phone').value.trim();
-    const email = $('#add-email').value.trim();
-    if (name.length < 2) return toast('اكتب اسم الطالب', 'error');
-    if (!USERNAME_RE.test(username)) return toast('اسم المستخدم 3–24 حرفًا إنجليزيًا أو أرقامًا أو . _ -', 'error');
-    if (password.length < 6) return toast('كلمة السر 6 أحرف على الأقل', 'error');
+    const rawCode = $('#add-code').value.trim();
+    const countRaw = parseInt($('#add-count').value, 10);
+    const count = Number.isFinite(countRaw) ? Math.max(1, Math.min(50, countRaw)) : 1;
+    let code = '';
+    if (rawCode) {
+      code = normCode(rawCode);
+      if (code.length !== 12) return toast('الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)', 'error');
+    }
     busy = true;
     const btn = $('#add-btn');
     const old = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span>جاري الإضافة…</span>';
     try {
-      const r = await adminApi({ action: 'add', name, username, password, phone, email });
+      const payload = rawCode ? { action: 'add', code: rawCode } : { action: 'add', count, generate: true };
+      const r = await adminApi(payload);
       $('#add-form').reset();
-      toast(`تمت إضافة ${r.user.name} — اسم المستخدم: ${r.user.username}`, 'success', 4600);
+      $('#add-count').value = '1';
+      const created = r.users || (r.user ? [r.user] : []);
+      if (created.length === 1) {
+        toast(`تمت إضافة الكود: ${created[0].code}`, 'success', 5000);
+        await copyText(created[0].code);
+      } else if (created.length > 1) {
+        toast(`تم توليد ${created.length} كود جديد`, 'success', 4200);
+        await copyText(created.map((u) => u.code).join('\n'));
+      }
       await refreshUsers();
     } catch (ex) {
       if (ex.status !== 401) toast(ex.message || 'تعذّرت الإضافة', 'error');
@@ -489,10 +486,7 @@
   /* ------------------------------------------------------------ table -- */
   function openEdit(u) {
     $('#edit-id').value = u.id;
-    $('#edit-name').value = u.name || '';
-    $('#edit-username').value = u.username || '';
-    $('#edit-phone').value = u.phone || '';
-    $('#edit-email').value = u.email || '';
+    $('#edit-code').value = formatCode(u.code || u.username || '');
     $('#edit-error').classList.add('hidden');
     $('#edit-dialog').showModal();
   }
@@ -502,53 +496,16 @@
     const err = $('#edit-error');
     err.classList.add('hidden');
     const id = $('#edit-id').value;
-    const name = $('#edit-name').value.trim();
-    const username = $('#edit-username').value.trim();
-    const phone = $('#edit-phone').value.trim();
-    const email = $('#edit-email').value.trim();
-    if (name.length < 2) { err.textContent = 'اكتب اسم الطالب'; err.classList.remove('hidden'); return; }
-    if (!USERNAME_RE.test(username)) { err.textContent = 'اسم المستخدم 3–24 حرفًا إنجليزيًا أو أرقامًا أو . _ -'; err.classList.remove('hidden'); return; }
+    const code = $('#edit-code').value.trim();
+    if (normCode(code).length !== 12) { err.textContent = 'الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)'; err.classList.remove('hidden'); return; }
     const btn = $('#edit-save');
     const old = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = '<span>جاري الحفظ…</span>';
     try {
-      await adminApi({ action: 'update', id, name, username, phone, email });
+      await adminApi({ action: 'update', id, code });
       $('#edit-dialog').close();
-      toast('تم حفظ التعديلات', 'success');
-      await refreshUsers();
-    } catch (ex) {
-      if (ex.status !== 401) { err.textContent = ex.message || 'تعذّر الحفظ'; err.classList.remove('hidden'); }
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = old;
-    }
-  }
-
-  function openPw(u) {
-    $('#pw-id').value = u.id;
-    $('#pw-note').textContent = `كلمة سر جديدة للطالب: ${u.name} (@${u.username})`;
-    $('#pw-input').value = genPassword();
-    $('#pw-error').classList.add('hidden');
-    $('#pw-dialog').showModal();
-    setTimeout(() => { const i = $('#pw-input'); if (i) { i.focus(); i.select(); } }, 50);
-  }
-
-  async function doPw(e) {
-    e.preventDefault();
-    const err = $('#pw-error');
-    err.classList.add('hidden');
-    const id = $('#pw-id').value;
-    const password = $('#pw-input').value;
-    if (password.length < 6) { err.textContent = 'كلمة السر 6 أحرف على الأقل'; err.classList.remove('hidden'); return; }
-    const btn = $('#pw-save');
-    const old = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span>جاري الحفظ…</span>';
-    try {
-      await adminApi({ action: 'password', id, password });
-      $('#pw-dialog').close();
-      toast('تم تغيير كلمة السر', 'success');
+      toast('تم حفظ الكود', 'success');
       await refreshUsers();
     } catch (ex) {
       if (ex.status !== 401) { err.textContent = ex.message || 'تعذّر الحفظ'; err.classList.remove('hidden'); }
@@ -560,7 +517,7 @@
 
   function openDel(u) {
     $('#del-dialog').dataset.id = u.id;
-    $('#del-note').textContent = `هل أنت متأكد من حذف الطالب «${u.name}» (@${u.username})؟ مش هيتقدر يدخل المنصة تاني.`;
+    $('#del-note').textContent = `هل أنت متأكد من حذف الكود ${formatCode(u.code || u.username || '')}؟ مش هيقدر يدخل المنصة تاني.`;
     $('#del-dialog').showModal();
   }
 
@@ -575,7 +532,7 @@
     try {
       await adminApi({ action: 'delete', id });
       dlg.close();
-      toast('تم حذف الطالب', 'success');
+      toast('تم حذف الكود', 'success');
       await refreshUsers();
     } catch (ex) {
       if (ex.status !== 401) toast(ex.message || 'تعذّر الحذف', 'error');
@@ -595,12 +552,12 @@
         const lbl = row.querySelector('.switch-label');
         if (lbl) lbl.textContent = active ? 'نشط' : 'موقوف';
         const sw = row.querySelector('.switch');
-        if (sw) sw.title = active ? 'الحساب نشط — اضغط للإيقاف' : 'الحساب موقوف — اضغط للتنشيط';
+        if (sw) sw.title = active ? 'الكود نشط — اضغط للإيقاف' : 'الكود موقوف — اضغط للتنشيط';
       }
       const activeCount = users.filter((x) => x.active).length;
       $('#stat-active').textContent = activeCount;
       $('#stat-inactive').textContent = users.length - activeCount;
-      toast(active ? 'تم تنشيط الحساب' : 'تم إيقاف الحساب', 'success', 2600);
+      toast(active ? 'تم تنشيط الكود' : 'تم إيقاف الكود', 'success', 2600);
     } catch (ex) {
       checkbox.checked = !active;
       if (ex.status !== 401) toast(ex.message || 'تعذّر تحديث الحالة', 'error');
@@ -609,7 +566,6 @@
 
   /* ------------------------------------------------------------- bind -- */
   function bind() {
-    // fill stat icons
     const ics = $$('.astat-ic');
     if (ics[0]) ics[0].innerHTML = ICON.total;
     if (ics[1]) ics[1].innerHTML = ICON.active;
@@ -617,18 +573,15 @@
 
     $('#admin-login-form').addEventListener('submit', doLogin);
     $('#admin-eye').addEventListener('click', () => {
-      const inp = $('#admin-password');
+      const inp = $('#admin-code');
       const btn = $('#admin-eye');
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
       btn.classList.toggle('on', show);
+      inp.focus();
     });
     $('#admin-logout').addEventListener('click', logout);
     $('#add-form').addEventListener('submit', doAdd);
-    $('#add-gen').addEventListener('click', () => {
-      $('#add-password').value = genPassword();
-      $('#add-password').focus();
-    });
     $('#refresh-users').addEventListener('click', async () => {
       const btn = $('#refresh-users');
       btn.disabled = true;
@@ -650,10 +603,9 @@
       if (!u) return;
       const act = btn.getAttribute('data-act');
       if (act === 'copy') {
-        const ok = await copyText(u.password || '');
-        toast(ok ? 'تم نسخ كلمة السر' : 'تعذّر النسخ — انسخها يدويًا', ok ? 'success' : 'error', 2400);
+        const ok = await copyText(formatCode(u.code || u.username || ''));
+        toast(ok ? 'تم نسخ الكود' : 'تعذّر النسخ — انسخه يدويًا', ok ? 'success' : 'error', 2400);
       } else if (act === 'edit') openEdit(u);
-      else if (act === 'pw') openPw(u);
       else if (act === 'delete') openDel(u);
     });
 
@@ -666,13 +618,7 @@
     });
 
     $('#edit-form').addEventListener('submit', doEdit);
-    $('#pw-form').addEventListener('submit', doPw);
-    $('#pw-gen').addEventListener('click', () => {
-      $('#pw-input').value = genPassword();
-      $('#pw-input').focus();
-    });
     $('#del-confirm').addEventListener('click', doDel);
-
     $$('[data-dialog-close]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const d = btn.closest('dialog');
@@ -691,7 +637,7 @@
     renderCourses();
     if (token) {
       showApp();
-      const [ok] = await Promise.all([refreshUsers(false), loadContent(true)]);
+      const [ok] = await Promise.all([refreshUsers(true), loadContent(true)]);
       if (!ok && token) toast('تعذّر الاتصال بالخادم — اضغط تحديث القائمة', 'error');
       return;
     }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>لوحة الإدارة — RA7</title>
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#1b2440">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/styles.css">
@@ -26,35 +26,21 @@
   <!-- admin login -->
   <section id="admin-login" class="login-view hidden">
     <div class="login-wrap">
-      <div class="brand brand-lg">
-        <span class="logo3d"><img src="/assets/favicon.svg" alt="RA7"></span>
-        <span class="brand-text">
-          <strong>RA7</strong>
-          <small>لوحة الإدارة</small>
-        </span>
-      </div>
-
       <div class="login-card admin-login-card">
         <div class="login-head">
           <div class="login-icon admin-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.3-2.8 7.3-7 8.8-4.2-1.5-7-4.5-7-8.8V5.8L12 3Z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg>
           </div>
           <h1>دخول الإدارة</h1>
-          <p>صفحة منفصلة لإدارة حسابات الطلاب</p>
+          <p>صفحة منفصلة لإدارة أكواد الطلاب</p>
         </div>
-        <form id="admin-login-form" novalidate>
+        <form id="admin-login-form" novalidate autocomplete="off">
           <label class="field">
-            <span>اسم مستخدم الإدارة</span>
-            <input id="admin-username" type="text" autocomplete="username" placeholder="اسم المستخدم" required>
-          </label>
-          <label class="field">
-            <span>كلمة السر</span>
-            <span class="pw-wrap">
-              <input id="admin-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
-              <button type="button" id="admin-eye" class="pw-eye" aria-label="إظهار كلمة السر" title="إظهار كلمة السر">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
-              </button>
-            </span>
+            <span>كود الإدارة</span>
+            <input id="admin-code" type="text" dir="ltr" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="أدخل كود الإدارة" required>
+            <button type="button" id="admin-eye" class="pw-eye" aria-label="إظهار الكود" title="إظهار الكود">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+            </button>
           </label>
           <div id="admin-login-error" class="form-error hidden" role="alert"></div>
           <button type="submit" id="admin-login-btn" class="btn btn-primary btn-lg admin-btn-primary">
@@ -65,7 +51,10 @@
           <a href="/" class="admin-back-link">← رجوع لموقع الطلاب</a>
         </div>
       </div>
-      <p class="login-note">RA7 · لوحة الإدارة</p>
+      <div class="brand brand-foot">
+        <strong>RA7</strong>
+        <small dir="ltr" lang="en">Powered By RA7</small>
+      </div>
     </div>
   </section>
 
@@ -77,7 +66,7 @@
           <span class="logo3d"><img src="/assets/favicon.svg" alt=""></span>
           <span class="brand-text">
             <strong>RA7</strong>
-            <small>لوحة الإدارة · حسابات الطلاب</small>
+            <small>لوحة الإدارة · أكواد الطلاب</small>
           </span>
         </div>
         <div class="topbar-actions">
@@ -93,15 +82,69 @@
       <div class="admin-hero">
         <div>
           <span class="admin-pill">لوحة التحكم</span>
-          <h1>إدارة حسابات الطلاب</h1>
-          <p>إنشاء الحسابات، إيقافها أو حذفها، والاطلاع على كلمات السر — كل ده في مكان واحد.</p>
+          <h1>إدارة أكواد الطلاب</h1>
+          <p>كل طالب بيدخل بكود تفعيل بس — من غير أي بيانات. ولّد أو أنشئ أكواد، أوقفها أو احذفها، من هنا.</p>
         </div>
         <div class="admin-stats">
-          <div class="astat"><span class="astat-ic total">…</span><div><strong id="stat-total">0</strong><small>إجمالي الطلاب</small></div></div>
+          <div class="astat"><span class="astat-ic total">…</span><div><strong id="stat-total">0</strong><small>إجمالي الأكواد</small></div></div>
           <div class="astat"><span class="astat-ic active">…</span><div><strong id="stat-active">0</strong><small>نشط</small></div></div>
           <div class="astat"><span class="astat-ic inactive">…</span><div><strong id="stat-inactive">0</strong><small>موقوف</small></div></div>
         </div>
       </div>
+
+      <section class="admin-panel add-panel">
+        <div class="panel-head">
+          <div>
+            <h2>إضافة كود / أكواد</h2>
+            <p>سيب الخانة فاضية وهيولّد كود جديد تلقائيًا — أو اكتب كود بنفسك</p>
+          </div>
+        </div>
+        <form id="add-form" class="add-grid" novalidate autocomplete="off">
+          <label class="field">
+            <span>الكود (اختياري)</span>
+            <input id="add-code" type="text" dir="ltr" maxlength="14" placeholder="اتركه فاضي = توليد تلقائي" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>عدد الأكواد</span>
+            <input id="add-count" type="number" min="1" max="50" value="1" dir="ltr">
+          </label>
+          <div class="add-submit">
+            <button type="submit" id="add-btn" class="btn btn-primary admin-btn-primary">
+              <span>إضافة</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel list-panel">
+        <div class="panel-head">
+          <div>
+            <h2>أكواد التفعيل</h2>
+            <p id="users-updated">—</p>
+          </div>
+          <button type="button" id="refresh-users" class="btn btn-soft btn-sm">تحديث القائمة</button>
+        </div>
+        <div class="table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>كود التفعيل</th>
+                <th>الحالة</th>
+                <th>آخر دخول</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div id="users-empty" class="admin-empty hidden">
+          <div class="empty-3d admin-empty-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3.6"/><path d="M10.6 12.4L19 4"/><path d="M16 7l2.2 2.2"/><path d="M13.4 9.6l2 2"/></svg>
+          </div>
+          <h3>لسه مفيش أكواد</h3>
+          <p>أضف أول كود من الفورم اللي فوق وهيتحفظ فورًا.</p>
+        </div>
+      </section>
 
       <section class="admin-panel pulls-panel">
         <div class="panel-head">
@@ -113,124 +156,34 @@
         </div>
         <div id="courses-list" class="courses-list"></div>
       </section>
-
-      <section class="admin-panel add-panel">
-        <div class="panel-head">
-          <div>
-            <h2>إضافة طالب جديد</h2>
-            <p>الحساب يشتغل فورًا على منصة RA7</p>
-          </div>
-        </div>
-        <form id="add-form" class="add-grid" novalidate autocomplete="off">
-          <label class="field">
-            <span>الاسم الكامل</span>
-            <input id="add-name" type="text" placeholder="مثال: مصطفى إبراهيم" required>
-          </label>
-          <label class="field">
-            <span>اسم المستخدم</span>
-            <input id="add-username" type="text" placeholder="حروف إنجليزية وأرقام (3–24)" dir="ltr" required>
-          </label>
-          <label class="field">
-            <span>كلمة السر</span>
-            <span class="pw-wrap add-pw-wrap">
-              <input id="add-password" type="text" placeholder="6 أحرف على الأقل" dir="ltr" required>
-              <button type="button" class="pw-gen" id="add-gen" title="توليد كلمة سر">توليد</button>
-            </span>
-          </label>
-          <label class="field">
-            <span>الهاتف</span>
-            <input id="add-phone" type="tel" placeholder="01xxxxxxxxx" dir="ltr">
-          </label>
-          <label class="field">
-            <span>البريد الإلكتروني (اختياري)</span>
-            <input id="add-email" type="email" placeholder="name@example.com" dir="ltr">
-          </label>
-          <div class="add-submit">
-            <button type="submit" id="add-btn" class="btn btn-primary admin-btn-primary">
-              <span>إضافة الطالب</span>
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section class="admin-panel list-panel">
-        <div class="panel-head">
-          <div>
-            <h2>الطلاب</h2>
-            <p id="users-updated">—</p>
-          </div>
-          <button type="button" id="refresh-users" class="btn btn-soft btn-sm">تحديث القائمة</button>
-        </div>
-        <div class="table-wrap">
-          <table class="users-table">
-            <thead>
-              <tr>
-                <th>الطالب</th>
-                <th>كلمة السر</th>
-                <th>الهاتف / البريد</th>
-                <th>الحالة</th>
-                <th>آخر دخول</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="users-body"></tbody>
-          </table>
-        </div>
-        <div id="users-empty" class="admin-empty hidden">
-          <div class="empty-3d admin-empty-ic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.5-3.5 3-5.6 6.5-5.6s6 2.1 6.5 5.6"/><path d="M18 8v6"/><path d="M15 11h6"/></svg>
-          </div>
-          <h3>لسه مفيش طلاب</h3>
-          <p>أضف أول طالب من الفورم اللي فوق وهيتحفظ فورًا.</p>
-        </div>
-      </section>
     </main>
+
+    <footer class="site-footer site-footer-admin">
+      <span class="footer-brand">
+        <strong>RA7</strong>
+        <small dir="ltr" lang="en">Powered By RA7</small>
+      </span>
+    </footer>
   </div>
 
-  <!-- edit dialog -->
+  <!-- edit code dialog -->
   <dialog id="edit-dialog" class="admin-dialog">
     <form id="edit-form" method="dialog" novalidate>
       <div class="dialog-head">
-        <h3>تعديل بيانات الطالب</h3>
+        <h3>تعديل الكود</h3>
         <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <input type="hidden" id="edit-id">
-      <label class="field"><span>الاسم الكامل</span><input id="edit-name" type="text" required></label>
-      <label class="field"><span>اسم المستخدم</span><input id="edit-username" type="text" dir="ltr" required></label>
-      <label class="field"><span>الهاتف</span><input id="edit-phone" type="tel" dir="ltr"></label>
-      <label class="field"><span>البريد الإلكتروني</span><input id="edit-email" type="email" dir="ltr"></label>
+      <label class="field">
+        <span>الكود الجديد</span>
+        <input id="edit-code" type="text" dir="ltr" maxlength="14" placeholder="XXXX-XXXX-XXXX" spellcheck="false" required>
+      </label>
       <div id="edit-error" class="form-error hidden"></div>
       <div class="dialog-actions">
         <button type="button" class="btn btn-soft" data-dialog-close>إلغاء</button>
-        <button type="submit" class="btn btn-primary admin-btn-primary" id="edit-save">حفظ التعديلات</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- password dialog -->
-  <dialog id="pw-dialog" class="admin-dialog">
-    <form id="pw-form" method="dialog" novalidate>
-      <div class="dialog-head">
-        <h3>تغيير كلمة السر</h3>
-        <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <input type="hidden" id="pw-id">
-      <p class="dialog-note" id="pw-note">—</p>
-      <label class="field">
-        <span>كلمة السر الجديدة</span>
-        <span class="pw-wrap add-pw-wrap">
-          <input id="pw-input" type="text" dir="ltr" placeholder="6 أحرف على الأقل" required>
-          <button type="button" class="pw-gen" id="pw-gen" title="توليد كلمة سر">توليد</button>
-        </span>
-      </label>
-      <div id="pw-error" class="form-error hidden"></div>
-      <div class="dialog-actions">
-        <button type="button" class="btn btn-soft" data-dialog-close>إلغاء</button>
-        <button type="submit" class="btn btn-primary admin-btn-primary" id="pw-save">حفظ كلمة السر</button>
+        <button type="submit" class="btn btn-primary admin-btn-primary" id="edit-save">حفظ</button>
       </div>
     </form>
   </dialog>
@@ -238,7 +191,7 @@
   <!-- delete dialog -->
   <dialog id="del-dialog" class="admin-dialog">
     <div class="dialog-head">
-      <h3>حذف الطالب</h3>
+      <h3>حذف الكود</h3>
       <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -251,6 +204,6 @@
   </dialog>
 
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
-  <script src="/assets/admin.js" defer></script>
+  <script src="/assets/admin.js?v=ra7-2" defer></script>
 </body>
 </html>
