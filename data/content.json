@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:14:34Z",
+  "updated": "2026-12-23T15:30:40Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -539,8 +539,94 @@
       "mode": "offline",
       "teacher": "Ahmed Tarek",
       "folder_id": "1_itiZQZiEgT3-QrFLHdSoGB4gDGS9J32",
-      "chapters": {},
-      "files": {}
+      "chapters": {
+        "ch00": {
+          "title": "المحاضرة الاولي",
+          "order": 0,
+          "folder_id": "14bccm28aYXdIPmOsoawB6RLJoNzL8EsJ"
+        },
+        "ch01": {
+          "title": "المحاضرة الثانية",
+          "order": 1,
+          "folder_id": "1yCutqHGs5YAXffLRcQTG4sVXcA8IBIM5"
+        },
+        "ch02": {
+          "title": "المحاضرة الثالثة",
+          "order": 2,
+          "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy"
+        },
+        "ch03": {
+          "title": "المحاضرة الرابعة",
+          "order": 3,
+          "folder_id": "15WB_cXCZ6-j6dg3veOyC79OvYE1Cykr2"
+        },
+        "ch04": {
+          "title": "المحاضرة الخامسة",
+          "order": 4,
+          "folder_id": "16D76wqlt589qM0H7MG1CcBlnJaDHMl6V"
+        },
+        "ch05": {
+          "title": "المحاضرة السادسة",
+          "order": 5,
+          "folder_id": "1ji4PztDHMfcz0idA6Dl5g5WECtUN6_bY"
+        },
+        "ch06": {
+          "title": "المحاضرة السابعة",
+          "order": 6,
+          "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5"
+        },
+        "ch07": {
+          "title": "المحاضرة الثامنة Chapter 3 part three حل مسألة شاملة علي تصنيف التكاليف product cost and period costs  بالاربع طرق ومراجعة ع مداخل اعداد قائمة الدخل + ملاحظات مهمه+ شرح مزايا وعيوب كل مدخل",
+          "order": 7,
+          "folder_id": "1YTrgT4LGYQEw3oThHAHSaerPS2wgNJaW"
+        },
+        "ch08": {
+          "title": "حل الميدترم cost accounting",
+          "order": 8,
+          "folder_id": "1xZHHbMtK87nhxGfH8MVqWCCKe_0pHgcw"
+        },
+        "ch09": {
+          "title": "المحاضرة التاسعة ( شرح شبتر ١ + حل مذكرة اسئلة الميدترم لدكتور لؤي )",
+          "order": 9,
+          "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN"
+        },
+        "ch10": {
+          "title": "المحاضرة العاشرة ( شرح مداخل وطرق اعداد قائمة الدخل بطريقة د. لؤي اللي عطاها في المحاضرة واللي هنمش بيها في الامتحان لو طلب مني اعمل قائمة الدخل بالاربع طرق )",
+          "order": 10,
+          "folder_id": "1nwwf4sXp1fibWv17n0j9K3_aTEbFeq4c"
+        },
+        "ch11": {
+          "title": "المحاضرة رقم ١١ حل اسئلة علي شبتر ٣ لدكتور لؤي",
+          "order": 11,
+          "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M"
+        },
+        "ch12": {
+          "title": "المحاضرة رقم ١٢ ( حل مسائل علي شبتر ٣ د. لؤي )",
+          "order": 12,
+          "folder_id": "1NV7M8AbP2O_09zhdVBB-24Oms7-RX1fT"
+        },
+        "ch13": {
+          "title": "المحاضرة رقم ١٣",
+          "order": 13,
+          "folder_id": "1oLy82ry5vv2vb6S1N3GUqOMz9hjJTVP_"
+        }
+      },
+      "files": {
+        "246": {
+          "drive_id": "1lRD0o7I47Aa7kNfUZ65pEYsxS4iQbV-B",
+          "name": "246-السبورة الاولي.jfif",
+          "size": 129127,
+          "title": "السبورة الاولي",
+          "kind": "image",
+          "mime": "image/jpeg",
+          "chapter": "ch00",
+          "chapter_title": "المحاضرة الاولي",
+          "order": 0,
+          "folder_id": "14bccm28aYXdIPmOsoawB6RLJoNzL8EsJ",
+          "added_at": "2026-12-23T15:30:40Z"
+        }
+      },
+      "updated": "2026-12-23T15:30:27Z"
     },
     "2297": {
       "id": 2297,
