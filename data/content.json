@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:32:17Z",
+  "updated": "2026-12-23T15:32:23Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -806,6 +806,19 @@
           "order": 14,
           "folder_id": "16D76wqlt589qM0H7MG1CcBlnJaDHMl6V",
           "added_at": "2026-12-23T15:32:17Z"
+        },
+        "456": {
+          "drive_id": "1_FGK54ZFixAYo5Vn9jN-JZsj90J6r06O",
+          "name": "456-سبورة حل مسائل شبتر ٢.pdf",
+          "size": 1184167,
+          "title": "سبورة حل مسائل شبتر ٢",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch04",
+          "chapter_title": "المحاضرة الخامسة",
+          "order": 15,
+          "folder_id": "16D76wqlt589qM0H7MG1CcBlnJaDHMl6V",
+          "added_at": "2026-12-23T15:32:23Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
