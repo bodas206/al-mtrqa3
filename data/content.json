@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:20Z",
+  "updated": "2026-12-23T15:33:26Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -923,6 +923,19 @@
           "order": 23,
           "folder_id": "1YTrgT4LGYQEw3oThHAHSaerPS2wgNJaW",
           "added_at": "2026-12-23T15:33:20Z"
+        },
+        "704": {
+          "drive_id": "1eohbHtMBiwhLJ3DdZPnyZ3QxnFctE4GB",
+          "name": "704-حل الميدترم تكاليف Cost Accounting.pdf",
+          "size": 3216555,
+          "title": "حل الميدترم تكاليف Cost Accounting",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch08",
+          "chapter_title": "حل الميدترم cost accounting",
+          "order": 24,
+          "folder_id": "1xZHHbMtK87nhxGfH8MVqWCCKe_0pHgcw",
+          "added_at": "2026-12-23T15:33:25Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
