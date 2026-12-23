@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:32:37Z",
+  "updated": "2026-12-23T15:32:43Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -845,6 +845,19 @@
           "order": 17,
           "folder_id": "1ji4PztDHMfcz0idA6Dl5g5WECtUN6_bY",
           "added_at": "2026-12-23T15:32:37Z"
+        },
+        "625": {
+          "drive_id": "1M1nnrMB73xm4OMKh6nqrLktYM4FrK15_",
+          "name": "625-سبورة الشرح.pdf",
+          "size": 489727,
+          "title": "سبورة الشرح",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch06",
+          "chapter_title": "المحاضرة السابعة",
+          "order": 18,
+          "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5",
+          "added_at": "2026-12-23T15:32:42Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
