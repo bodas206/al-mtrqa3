@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:10Z",
+  "updated": "2026-12-23T15:34:15Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1014,6 +1014,19 @@
           "order": 30,
           "folder_id": "1nwwf4sXp1fibWv17n0j9K3_aTEbFeq4c",
           "added_at": "2026-12-23T15:34:09Z"
+        },
+        "820": {
+          "drive_id": "1iZBB64NbvnnQUYRyeFY1SB_frpoO0Kzs",
+          "name": "820-مذكرة الشرح.pdf",
+          "size": 2523108,
+          "title": "مذكرة الشرح",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch10",
+          "chapter_title": "المحاضرة العاشرة ( شرح مداخل وطرق اعداد قائمة الدخل بطريقة د. لؤي اللي عطاها في المحاضرة واللي هنمش بيها في الامتحان لو طلب مني اعمل قائمة الدخل بالاربع طرق )",
+          "order": 31,
+          "folder_id": "1nwwf4sXp1fibWv17n0j9K3_aTEbFeq4c",
+          "added_at": "2026-12-23T15:34:15Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
