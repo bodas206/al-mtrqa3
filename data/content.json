@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:35:07Z",
+  "updated": "2026-12-23T15:35:13Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -559,6 +559,19 @@
           "order": 39,
           "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl",
           "added_at": "2026-12-23T15:35:04Z"
+        },
+        "1007": {
+          "drive_id": "1l5DrocZ45wDb1TozFEKe9Frh2heTTK9Z",
+          "name": "1007-مذكرة المسائل.pdf",
+          "size": 614379,
+          "title": "مذكرة المسائل",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch12",
+          "chapter_title": "المحاضرة رقم ١٢ حل ملف اسئلة لدكتور لؤي",
+          "order": 40,
+          "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl",
+          "added_at": "2026-12-23T15:35:12Z"
         }
       },
       "updated": "2026-12-23T15:34:47Z"
