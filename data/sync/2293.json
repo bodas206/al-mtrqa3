@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:34:24Z",
+  "updated_at": "2026-12-23T15:34:30Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -236,6 +236,13 @@
       "kind": "audio",
       "size": 31774301,
       "drive_id": "19OY-FzJaehFjDkdk55Rbuxls5-fEhRQ-"
+    },
+    {
+      "id": "822",
+      "title": "السبورة",
+      "kind": "pdf",
+      "size": 721294,
+      "drive_id": "1rS6oUJu1BJq7NzY5Kmfw1sZTdAGj9hNL"
     }
   ],
   "failed": [],
