@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:31:09Z",
+  "updated": "2026-12-23T15:31:17Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -676,6 +676,19 @@
           "order": 4,
           "folder_id": "1yCutqHGs5YAXffLRcQTG4sVXcA8IBIM5",
           "added_at": "2026-12-23T15:31:09Z"
+        },
+        "251": {
+          "drive_id": "1t5xMCi4E3YQhkHIrMtNwDEnjNBEc3Wom",
+          "name": "251-ريكورد الحصة الثالثة.m4a",
+          "size": 43471603,
+          "title": "ريكورد الحصة الثالثة",
+          "kind": "audio",
+          "mime": "audio/mp4",
+          "chapter": "ch02",
+          "chapter_title": "المحاضرة الثالثة",
+          "order": 5,
+          "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
+          "added_at": "2026-12-23T15:31:17Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
