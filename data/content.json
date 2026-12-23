@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:04Z",
+  "updated": "2026-12-23T15:33:10Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -897,6 +897,19 @@
           "order": 21,
           "folder_id": "1YTrgT4LGYQEw3oThHAHSaerPS2wgNJaW",
           "added_at": "2026-12-23T15:33:04Z"
+        },
+        "813": {
+          "drive_id": "1D1E5tOoK-iNSkwV_RciK-Qtaw1leShXM",
+          "name": "813-مذكرة شرح الجزء النظري chapter3 مزايا وعيوب مداخل وطرق اعداد قائمة الدخل.pdf",
+          "size": 1788817,
+          "title": "مذكرة شرح الجزء النظري chapter3 مزايا وعيوب مداخل وطرق اعداد قائمة الدخل",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch07",
+          "chapter_title": "المحاضرة الثامنة Chapter 3 part three حل مسألة شاملة علي تصنيف التكاليف product cost and period costs  بالاربع طرق ومراجعة ع مداخل اعداد قائمة الدخل + ملاحظات مهمه+ شرح مزايا وعيوب كل مدخل",
+          "order": 22,
+          "folder_id": "1YTrgT4LGYQEw3oThHAHSaerPS2wgNJaW",
+          "added_at": "2026-12-23T15:33:10Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
