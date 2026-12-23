@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:30:54Z",
+  "updated": "2026-12-23T15:31:04Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -650,6 +650,19 @@
           "order": 2,
           "folder_id": "14bccm28aYXdIPmOsoawB6RLJoNzL8EsJ",
           "added_at": "2026-12-23T15:30:54Z"
+        },
+        "249": {
+          "drive_id": "1exsm7Kfu5xQQI0OLulW4zLpZUpaCqmTQ",
+          "name": "249-ريكورد الحصة الثانية.mp3",
+          "size": 55228032,
+          "title": "ريكورد الحصة الثانية",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch01",
+          "chapter_title": "المحاضرة الثانية",
+          "order": 3,
+          "folder_id": "1yCutqHGs5YAXffLRcQTG4sVXcA8IBIM5",
+          "added_at": "2026-12-23T15:31:04Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
