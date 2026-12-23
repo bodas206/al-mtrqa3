@@ -181,6 +181,34 @@ def set_public(access: str, file_id: str) -> None:
     raise RuntimeError(f"set_public failed: {last}")
 
 
+def verify_public(file_id: str) -> None:
+    """Confirm the uploaded file is really served (streamable), not an HTML error page."""
+    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    last = ""
+    for i in range(4):
+        try:
+            r = requests.get(url, headers={"User-Agent": UA, "Range": "bytes=0-1023"},
+                             timeout=60, stream=True)
+            code = r.status_code
+            ct = (r.headers.get("content-type") or "").lower()
+            r.close()
+            if code in (200, 206) and "text/html" not in ct and "text/plain" not in ct:
+                return
+            last = f"HTTP {code} {ct[:40]}"
+        except Exception as exc:
+            last = f"{type(exc).__name__}: {str(exc)[:80]}"
+        time.sleep(1.5 * (i + 1))
+    raise RuntimeError(f"file not served: {last}")
+
+
+def delete_drive_file(access: str, file_id: str) -> None:
+    try:
+        requests.delete(f"{DRIVE_API}/{file_id}", params={"supportsAllDrives": "true"},
+                        headers=drive_h(access), timeout=60)
+    except Exception:
+        pass
+
+
 def upload_resumable(access: str, folder_id: str, name: str, path: str,
                      size: int, mime: str, props: dict) -> str:
     r = requests.post("https://www.googleapis.com/upload/drive/v3/files",
@@ -389,6 +417,7 @@ def sync(cid: str) -> None:
         tmp = os.path.join(tempfile.gettempdir(), f"mtrqa3_{cid}_{fid}{ext}")
         log(f"  [{i}/{len(entries)}] {fid}: {kind} {base[:60]}{ext} -> downloading...")
         t0 = time.time()
+        did = None
         try:
             size = download(url, tmp)
             if size <= 0:
@@ -397,10 +426,13 @@ def sync(cid: str) -> None:
             did = upload_resumable(access, ent["folder_id"], fname, tmp, size, mime,
                                    {"fces_file_id": fid, "course_id": cid, "chapter": ent["chapter"]})
             set_public(access, did)
+            verify_public(did)
         except Exception as exc:
             msg = f"{type(exc).__name__}: {str(exc)[:160]}"
             failed.append({"id": fid, "title": title, "error": msg})
             log(f"    FAILED: {msg}")
+            if did:
+                delete_drive_file(access, did)
             try:
                 os.remove(tmp)
             except OSError:

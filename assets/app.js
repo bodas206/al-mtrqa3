@@ -5,7 +5,6 @@
   'use strict';
 
   const TOKEN_KEY = 'mtrqa3_token';
-  const ACTIVE_KEY = 'mtrqa3_active_pulls';
 
   const SUBJECTS = [
     { id: '2296', ar: 'المحاسبة التكاليفية', base: 'Cost Accounting', mode: 'online', icon: 'cost', teacher: 'Ahmed Tarek' },
@@ -118,10 +117,9 @@
     contentError: false,
     view: 'home',
     subjectId: null,
-    sync: {},
-    pollers: {},
-    pollFails: {},
     viewerOpen: false,
+    viewerKey: '',
+    docUrl: '',
     expired: false,
   };
 
@@ -141,12 +139,8 @@
     return n + ' بايت';
   }
 
-  function driveLink(id, kind) {
-    if (kind === 'image') return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w2000`;
-    if (kind === 'file') return `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
-    return `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
-  }
-  const driveView = (id) => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+  function driveView(id) { return `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`; }
+  function streamLink(id) { return `/api/stream?id=${encodeURIComponent(id)}&t=${encodeURIComponent(state.token)}`; }
 
   function subjectData(id) {
     const meta = SUBJ_BY_ID[id] || { id, ar: 'مادة', base: '', mode: 'online', icon: 'cost', teacher: '' };
@@ -221,156 +215,6 @@
     }, ms);
   }
 
-  /* ------------------------------------------------------- active pulls */
-  function getActive() {
-    try { return JSON.parse(localStorage.getItem(ACTIVE_KEY) || '{}') || {}; } catch { return {}; }
-  }
-  function rememberActive(id) {
-    const a = getActive();
-    a[id] = Date.now();
-    try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(a)); } catch { /* ignore */ }
-  }
-  function forgetActive(id) {
-    const a = getActive();
-    delete a[id];
-    try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(a)); } catch { /* ignore */ }
-  }
-
-  function setSync(id, patch) {
-    state.sync[id] = { ...(state.sync[id] || {}), ...patch };
-    updateSyncUI(id);
-  }
-
-  function updateSyncUI(id) {
-    const st = state.sync[id];
-    if (!st) return;
-    $$(`[data-pull-id="${id}"]`).forEach((btn) => {
-      const busy = !!st.busy;
-      btn.disabled = busy;
-      btn.classList.toggle('is-loading', busy);
-      btn.innerHTML = busy
-        ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>`
-        : `${ICON.pull}<span>شد</span>`;
-    });
-    $$(`[data-sync-status="${id}"]`).forEach((el) => {
-      if (st.message) {
-        el.textContent = st.message;
-        el.classList.remove('hidden');
-        el.classList.toggle('is-error', st.state === 'error');
-      } else {
-        el.textContent = '';
-        el.classList.add('hidden');
-        el.classList.remove('is-error');
-      }
-    });
-  }
-
-  function stopPolling(id) {
-    if (state.pollers[id]) {
-      clearInterval(state.pollers[id]);
-      delete state.pollers[id];
-    }
-    state.pollFails[id] = 0;
-  }
-
-  function startPolling(id) {
-    stopPolling(id);
-    state.pollFails[id] = 0;
-    const tick = async () => {
-      try {
-        const r = await api(`/api/sync?course=${encodeURIComponent(id)}`);
-        state.pollFails[id] = 0;
-        if (r.state === 'queued' || r.state === 'running') {
-          if (r.stale) {
-            stopPolling(id);
-            forgetActive(id);
-            setSync(id, { busy: false, state: 'error', message: 'انتهت المهلة — اضغط شد مرة أخرى' });
-            return;
-          }
-          setSync(id, {
-            busy: true,
-            state: r.state,
-            message: r.state === 'queued' ? 'في انتظار بدء العملية…' : 'جاري جلب الجديد وحفظه على Drive…',
-          });
-          return;
-        }
-        if (r.state === 'done') {
-          stopPolling(id);
-          forgetActive(id);
-          const added = Array.isArray(r.added) ? r.added : [];
-          const failed = Array.isArray(r.failed) ? r.failed : [];
-          const subj = SUBJ_BY_ID[id];
-          if (added.length > 0) {
-            setSync(id, { busy: false, state: 'done', message: `تم جلب ${added.length} عنصر جديد ✓` });
-            toast(`تم جلب ${added.length} عنصر جديد — ${subj ? subj.ar : 'المادة'}`, 'success', 5000);
-            try { await loadContent(); } catch { /* keep old content */ }
-            renderCurrent();
-          } else {
-            setSync(id, { busy: false, state: 'done', message: 'مفيش جديد — كل المحتوى موجود ✓' });
-            toast(failed.length ? `مفيش جديد، و${failed.length} ملف فشل جلبه` : 'مفيش جديد — كل المحتوى موجود', failed.length ? 'error' : 'info', 4500);
-          }
-          if (failed.length > 0 && added.length > 0) {
-            toast(`${failed.length} ملف فشل جلبه — جرّب شد تاني`, 'error', 5200);
-          }
-          return;
-        }
-        if (r.state === 'error') {
-          stopPolling(id);
-          forgetActive(id);
-          setSync(id, { busy: false, state: 'error', message: r.error || 'فشل الشد — جرّب مرة أخرى' });
-          toast(r.error || 'فشل الشد — جرّب مرة أخرى', 'error', 5000);
-          return;
-        }
-        // idle or unknown right after a request: keep waiting a bit
-      } catch (e) {
-        if (e.status === 401) { stopPolling(id); return; }
-        state.pollFails[id] = (state.pollFails[id] || 0) + 1;
-        if (state.pollFails[id] >= 6) {
-          stopPolling(id);
-          forgetActive(id);
-          setSync(id, { busy: false, state: 'error', message: 'تعذّر متابعة حالة الشد — حاول تاني' });
-        }
-      }
-    };
-    state.pollers[id] = setInterval(tick, 4000);
-    setTimeout(tick, 1200);
-  }
-
-  async function startSync(id) {
-    const cur = state.sync[id];
-    if (cur && cur.busy) return;
-    setSync(id, { busy: true, state: 'queued', message: 'جاري بدء الشد…' });
-    try {
-      const r = await api('/api/sync', { method: 'POST', body: { course: id } });
-      rememberActive(id);
-      const queued = r.already ? (r.state || 'running') : 'queued';
-      setSync(id, {
-        busy: true,
-        state: queued,
-        message: r.already ? 'الشد شغال بالفعل — في انتظار النتيجة…' : 'في انتظار بدء العملية…',
-      });
-      startPolling(id);
-    } catch (e) {
-      if (e.status === 401) return;
-      setSync(id, { busy: false, state: 'error', message: e.message || 'تعذّر بدء الشد' });
-      toast(e.message || 'تعذّر بدء الشد', 'error');
-    }
-  }
-
-  async function resumeActivePulls() {
-    const active = getActive();
-    const now = Date.now();
-    for (const id of Object.keys(active)) {
-      if (!SUBJ_BY_ID[id] || now - Number(active[id] || 0) > 45 * 60 * 1000) {
-        forgetActive(id);
-        continue;
-      }
-      if (state.sync[id] && state.sync[id].busy) continue;
-      setSync(id, { busy: true, state: 'running', message: 'جاري جلب الجديد وحفظه على Drive…' });
-      startPolling(id);
-    }
-  }
-
   /* --------------------------------------------------------- session -- */
   function hideBoot() {
     const b = $('#boot');
@@ -382,7 +226,6 @@
   function sessionExpired() {
     if (state.expired) return;
     state.expired = true;
-    Object.keys(state.pollers).forEach(stopPolling);
     state.token = '';
     state.user = null;
     state.content = null;
@@ -434,16 +277,13 @@
   }
 
   function logout() {
-    Object.keys(state.pollers).forEach(stopPolling);
     state.token = '';
     state.user = null;
     state.content = null;
     state.contentError = false;
-    state.sync = {};
     state.view = 'home';
     state.subjectId = null;
     localStorage.removeItem(TOKEN_KEY);
-    try { localStorage.removeItem(ACTIVE_KEY); } catch { /* ignore */ }
     if (location.hash) history.replaceState(null, '', location.pathname);
     closeViewer();
     showLogin();
@@ -461,7 +301,6 @@
     hideBoot();
     await loadContent(true).catch(() => {});
     applyRoute();
-    resumeActivePulls();
   }
 
   async function loadContent(silent = false) {
@@ -517,15 +356,8 @@
   function cardHTML(subj, idx) {
     const s = subjectData(subj.id);
     const counts = courseCounts(subj.id);
-    const sync = state.sync[subj.id] || {};
     const modeAr = subj.mode === 'online' ? 'أونلاين' : 'أوفلاين';
     const enLine = `${subj.base} · ${subj.mode === 'online' ? 'Online' : 'Offline'}`;
-    const statusHidden = sync.message ? '' : 'hidden';
-    const statusCls = sync.state === 'error' ? 'is-error' : '';
-    const busy = !!sync.busy;
-    const pullInner = busy
-      ? `<span>${sync.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>`
-      : `${ICON.pull}<span>شد</span>`;
     return `
       <article class="course-card mode-${subj.mode}" data-id="${subj.id}" style="--i:${idx}" tabindex="0" role="button" aria-label="${esc(subj.ar)} ${modeAr}">
         <div class="card-top">
@@ -544,9 +376,7 @@
         </div>
         <div class="card-actions">
           <button type="button" class="btn btn-open" data-open="${subj.id}">فتح المادة</button>
-          <button type="button" class="btn btn-pull card-pull ${busy ? 'is-loading' : ''}" data-pull-id="${subj.id}" ${busy ? 'disabled' : ''}>${pullInner}</button>
         </div>
-        <div class="card-status ${statusCls} ${statusHidden}" data-sync-status="${subj.id}">${esc(sync.message || '')}</div>
       </article>`;
   }
 
@@ -601,7 +431,7 @@
         <div class="hero-copy">
           <span class="hero-pill"><span class="pulse-dot"></span> الفرقة الثالثة · الترم الأول</span>
           <h1>أهلًا، <span>${esc(firstName)}</span> 👋</h1>
-          <p>موادك كلها في مكان واحد — اختار المادة، وذاكر بهدوء. أول ما ينزل جديد اضغط «شد» وهيتجاب لوحده.</p>
+          <p>موادك كلها في مكان واحد — اختار المادة، وذاكر بهدوء. أول ما ينزل محتوى جديد هيظهر هنا على طول.</p>
           <div class="hero-stats">
             <div class="hstat"><strong>10</strong><span>مواد</span></div>
             <div class="hstat"><strong>5</strong><span>أونلاين</span></div>
@@ -673,13 +503,6 @@
     const groups = chapterGroups(s);
     const total = Object.values(s.files).length;
     const modeAr = s.mode === 'online' ? 'أونلاين' : 'أوفلاين';
-    const sync = state.sync[id] || {};
-    const statusHidden = sync.message ? '' : 'hidden';
-    const statusCls = sync.state === 'error' ? 'is-error' : '';
-    const busy = !!sync.busy;
-    const pullInner = busy
-      ? `<span>${sync.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>`
-      : `${ICON.pull}<span>شد</span>`;
 
     let bodyHTML = '';
     if (!total) {
@@ -687,9 +510,7 @@
         <div class="empty-panel">
           <div class="empty-3d">${ICON.cloudDown}</div>
           <h3>لسه مفيش محتوى في المادة دي</h3>
-          <p>اضغط «شد» وهنجيب أحدث المحاضرات والملفات (فيديو / PDF / ريكورد / سبورات) وترفعها على Drive تلقائيًا.</p>
-          <button type="button" class="btn btn-pull btn-pull-lg ${busy ? 'is-loading' : ''}" data-pull-id="${id}" ${busy ? 'disabled' : ''}>${pullInner}</button>
-          <div class="card-status ${statusCls} ${statusHidden}" data-sync-status="${id}">${esc(sync.message || '')}</div>
+          <p>أول ما ينزل محتوى جديد للمادة دي هيظهر هنا تلقائيًا — ارجع تاني بعد شوية.</p>
         </div>`;
     } else {
       bodyHTML = `
@@ -698,9 +519,7 @@
             ${ICON.search}
             <input id="subject-search" type="search" placeholder="ابحث عن محاضرة أو ملف…" autocomplete="off" aria-label="بحث في المحتوى">
           </label>
-          <button type="button" class="btn btn-pull btn-pull-lg ${busy ? 'is-loading' : ''}" data-pull-id="${id}" ${busy ? 'disabled' : ''}>${pullInner}</button>
         </div>
-        <div class="card-status subject-sync ${statusCls} ${statusHidden}" data-sync-status="${id}">${esc(sync.message || '')}</div>
         <div class="chapters" id="chapters">
           ${groups.map((g, gi) => {
             const num = String(gi + 1).padStart(2, '0');
@@ -725,7 +544,6 @@
       <div class="subject-view-wrap mode-${s.mode}">
         <div class="subject-top mode-${s.mode}">
           <button type="button" class="btn btn-soft btn-back" data-back>${ICON.arrow}<span>كل المواد</span></button>
-          <button type="button" class="btn btn-pull btn-pull-lg ${busy ? 'is-loading' : ''}" data-pull-id="${id}" ${busy ? 'disabled' : ''}>${pullInner}</button>
         </div>
         <header class="subject-hero mode-${s.mode}">
           <div class="subject-icon">${SUBJECT_ICONS[s.icon] || SUBJECT_ICONS.cost}</div>
@@ -764,6 +582,18 @@
   }
 
   /* ----------------------------------------------------------- viewer -- */
+  async function loadPdfIntoViewer(id, key) {
+    const res = await fetch(streamLink(id));
+    if (!res.ok) throw new Error('fetch failed');
+    const buf = await res.arrayBuffer();
+    if (!state.viewerOpen || state.viewerKey !== key) return;
+    const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }));
+    if (!state.viewerOpen || state.viewerKey !== key) { URL.revokeObjectURL(url); return; }
+    state.docUrl = url;
+    const body = $('#viewer-body');
+    if (body) body.innerHTML = `<iframe class="pdf-frame" src="${url}" title="PDF"></iframe>`;
+  }
+
   function openViewer(cid, fid) {
     const course = (state.content && state.content.courses && state.content.courses[cid]) || {};
     const f = (course.files || {})[fid];
@@ -771,6 +601,8 @@
     const kind = f.kind || 'file';
     const id = f.drive_id;
     const title = f.title || f.name || 'ملف';
+    const viewerKey = `${cid}:${fid}`;
+    state.viewerKey = viewerKey;
     const modal = $('#viewer');
     const body = $('#viewer-body');
     const pill = $('#viewer-kind');
@@ -784,9 +616,10 @@
     $('#viewer-drive').href = driveView(id);
 
     body.className = 'viewer-body';
+    if (state.docUrl) { try { URL.revokeObjectURL(state.docUrl); } catch { /* ignore */ } state.docUrl = ''; }
     if (kind === 'image') {
       body.classList.add('image-mode');
-      body.innerHTML = `<img id="viewer-img" src="${esc(driveLink(id, 'image'))}" alt="${esc(title)}" loading="eager">`;
+      body.innerHTML = `<img id="viewer-img" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w2000" alt="${esc(title)}" loading="eager">`;
       const img = $('#viewer-img');
       img.addEventListener('error', () => {
         if (!img.dataset.fb) {
@@ -798,9 +631,47 @@
       });
     } else if (kind === 'audio') {
       body.classList.add('audio-mode');
-      body.innerHTML = `<iframe src="${esc(driveLink(id, 'audio'))}" allow="autoplay" title="${esc(title)}"></iframe>`;
-    } else if (kind === 'video' || kind === 'pdf' || kind === 'file') {
-      body.innerHTML = `<iframe src="${esc(driveLink(id, kind))}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
+      body.innerHTML = `
+        <div class="audio-shell">
+          <div class="audio-art">${KIND_ICONS.audio}</div>
+          <div class="audio-info">
+            <strong>${esc(title)}</strong>
+            <small>${esc(fmtSize(f.size) || 'تسجيل صوتي')}</small>
+          </div>
+          <audio id="viewer-audio" controls preload="metadata" src="${esc(streamLink(id))}"></audio>
+          <a class="audio-fallback" id="viewer-audio-fb" href="${esc(driveView(id))}" target="_blank" rel="noopener">لو مش شغال — افتح الريكورد في Google Drive</a>
+        </div>`;
+      const au = $('#viewer-audio');
+      if (au) au.addEventListener('error', () => { const fb = $('#viewer-audio-fb'); if (fb) fb.classList.add('show'); });
+    } else if (kind === 'video') {
+      body.classList.add('video-mode');
+      body.innerHTML = `
+        <video id="viewer-video" controls playsinline preload="metadata"
+               poster="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1280"
+               src="${esc(streamLink(id))}"></video>
+        <div class="video-fallback hidden" id="viewer-video-fb">
+          <span>تعذّر تشغيل الفيديو هنا.</span>
+          <a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتحه في Google Drive</a>
+        </div>`;
+      const vd = $('#viewer-video');
+      if (vd) {
+        let tried = false;
+        vd.addEventListener('error', () => {
+          if (tried || state.viewerKey !== viewerKey) return;
+          tried = true;
+          body.classList.remove('video-mode');
+          body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe><div class="video-fallback"><span>لو المشغل مش شغال —</span><a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتح الفيديو في Google Drive</a></div>`;
+        });
+      }
+    } else if (kind === 'pdf') {
+      body.classList.add('doc-mode');
+      body.innerHTML = `<div class="viewer-loading" id="viewer-doc-msg">جاري تحميل الملف…</div>`;
+      loadPdfIntoViewer(id, viewerKey).catch(() => {
+        if (state.viewerKey !== viewerKey) return;
+        body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" title="${esc(title)}"></iframe>`;
+      });
+    } else if (kind === 'file') {
+      body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
     } else {
       body.innerHTML = `<div class="viewer-loading">افتح الملف من Google Drive</div>`;
     }
@@ -815,8 +686,11 @@
     const modal = $('#viewer');
     if (!modal || modal.classList.contains('hidden')) return;
     modal.classList.add('hidden');
-    $('#viewer-body').innerHTML = '';
-    $('#viewer-body').className = 'viewer-body';
+    const body = $('#viewer-body');
+    body.innerHTML = '';
+    body.className = 'viewer-body';
+    if (state.docUrl) { try { URL.revokeObjectURL(state.docUrl); } catch { /* ignore */ } state.docUrl = ''; }
+    state.viewerKey = '';
     state.viewerOpen = false;
     document.body.style.overflow = '';
   }
@@ -853,12 +727,6 @@
 
     // home delegation
     $('#home-view').addEventListener('click', (e) => {
-      const pull = e.target.closest('[data-pull-id]');
-      if (pull) {
-        e.stopPropagation();
-        startSync(pull.getAttribute('data-pull-id'));
-        return;
-      }
       const card = e.target.closest('.course-card');
       if (card) navigate(card.getAttribute('data-id'));
     });
@@ -867,8 +735,6 @@
     const subj = $('#subject-view');
     subj.addEventListener('click', (e) => {
       if (e.target.closest('a.drive-link')) return;
-      const pull = e.target.closest('[data-pull-id]');
-      if (pull) { e.stopPropagation(); startSync(pull.getAttribute('data-pull-id')); return; }
       if (e.target.closest('[data-back]')) { navigate(null); return; }
       const row = e.target.closest('.file-row');
       if (row) {

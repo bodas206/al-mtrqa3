@@ -22,7 +22,7 @@ async function readStatus(cid) {
 }
 
 export default async function handler(req, res) {
-  const me = await authUser(req, ["student", "admin"]);
+  const me = await authUser(req, ["admin"]);
   if (!me) return json(res, 401, { error: "unauthorized" });
   try {
     if (req.method === "GET") {
