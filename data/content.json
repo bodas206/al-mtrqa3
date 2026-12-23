@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:31:29Z",
+  "updated": "2026-12-23T15:31:34Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -715,6 +715,19 @@
           "order": 7,
           "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
           "added_at": "2026-12-23T15:31:28Z"
+        },
+        "254": {
+          "drive_id": "17_G6zxKlKaaL2grEnBV22b4t_7uQg7hM",
+          "name": "254-السبورة الثالثة.jpg",
+          "size": 290366,
+          "title": "السبورة الثالثة",
+          "kind": "image",
+          "mime": "image/jpeg",
+          "chapter": "ch02",
+          "chapter_title": "المحاضرة الثالثة",
+          "order": 8,
+          "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
+          "added_at": "2026-12-23T15:31:34Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
