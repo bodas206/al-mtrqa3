@@ -1,9 +1,9 @@
 {
   "course": "2296",
-  "state": "running",
+  "state": "done",
   "queued_at": "2026-12-23T15:34:26.725Z",
   "started_at": "2026-12-23T15:34:42Z",
-  "updated_at": "2026-12-23T15:35:14Z",
+  "updated_at": "2026-12-23T15:35:16Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -30,6 +30,6 @@
   ],
   "failed": [],
   "error": null,
-  "finished_at": null,
+  "finished_at": "2026-12-23T15:35:16Z",
   "total_files": 41
 }
