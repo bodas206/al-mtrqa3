@@ -1,7 +1,8 @@
 // Al-Mtrqa3 — shared server helpers (GitHub data store, auth tokens, students)
 import crypto from "node:crypto";
 
-export const REPO = (process.env.DATA_REPO || "bodas206/al-mtrqa3").trim();
+export const REPO = (process.env.DATA_REPO || "bodas206/al-mtrqa3-data").trim();
+export const CODE_REPO = (process.env.CODE_REPO || "bodas206/al-mtrqa3").trim();
 export const BRANCH = (process.env.DATA_BRANCH || "main").trim();
 const GH = "https://api.github.com";
 

@@ -28,9 +28,9 @@ from datetime import datetime, timezone
 
 import requests
 
-OWNER = "bodas206"
-REPO = "al-mtrqa3"
-BRANCH = "main"
+OWNER, REPO = (lambda r: (r.split("/", 1) if "/" in r else ("bodas206", r)))(
+    (os.environ.get("DATA_REPO") or "bodas206/al-mtrqa3-data").strip())
+BRANCH = (os.environ.get("DATA_BRANCH") or "main").strip()
 GH_API = "https://api.github.com"
 FCES_API = "https://fces.softk.online/api/development"
 DRIVE_API = "https://www.googleapis.com/drive/v3/files"

@@ -1,3 +1,6 @@
-*.log
+﻿*.log
 .DS_Store
 __pycache__/
+data/
+tools/seed_drive_local.py
+

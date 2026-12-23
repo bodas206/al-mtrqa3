@@ -2,11 +2,11 @@
 // POST {course} -> queue pull + dispatch workflow
 // GET  ?course=ID -> current status from data/sync/{course}.json
 import {
-  json, readBody, authUser, ghGetFile, ghPutFile, ghHeaders, REPO,
+  json, readBody, authUser, ghGetFile, ghPutFile, ghHeaders, REPO, CODE_REPO,
 } from "./_lib.js";
 
 const COURSES = new Set(["2293", "2294", "2295", "2296", "2297", "2298", "2307", "2308", "2309", "2310"]);
-const STALE_MS = 45 * 60 * 1000;
+const STALE_MS = 20 * 60 * 1000;
 const STATUS_PATH = (cid) => `data/sync/${cid}.json`;
 
 function isFresh(st) {
@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       };
       await ghPutFile(STATUS_PATH(cid), JSON.stringify(status, null, 2) + "\n", `sync(${cid}): queued [skip ci]`);
 
-      const r = await fetch(`https://api.github.com/repos/${REPO}/dispatches`, {
+      const r = await fetch(`https://api.github.com/repos/${CODE_REPO}/dispatches`, {
         method: "POST",
         headers: ghHeaders(),
         body: JSON.stringify({ event_type: "sync-course", client_payload: { course: cid, requested_at: now } }),
