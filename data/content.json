@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:23Z",
+  "updated": "2026-12-23T15:34:28Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1040,6 +1040,19 @@
           "order": 32,
           "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M",
           "added_at": "2026-12-23T15:34:23Z"
+        },
+        "822": {
+          "drive_id": "1rS6oUJu1BJq7NzY5Kmfw1sZTdAGj9hNL",
+          "name": "822-السبورة.pdf",
+          "size": 721294,
+          "title": "السبورة",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch11",
+          "chapter_title": "المحاضرة رقم ١١ حل اسئلة علي شبتر ٣ لدكتور لؤي",
+          "order": 33,
+          "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M",
+          "added_at": "2026-12-23T15:34:28Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
