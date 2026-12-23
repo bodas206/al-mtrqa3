@@ -115,9 +115,9 @@
 .courses-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 5), auto);
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
   gap: 10px;
 }
 .course-row.mode-online { border-right: 4px solid #101114; }
@@ -183,7 +183,7 @@
 }
 
 @media (max-width: 760px) {
-  .courses-list { grid-template-columns: 1fr; grid-auto-flow: row; grid-auto-columns: auto; }
+  .courses-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: auto; }
 }
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .panel-head h2 { margin: 0 0 4px; font-size: 1.15rem; font-weight: 900; }

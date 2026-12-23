@@ -198,6 +198,7 @@
     if (!box) return;
     const online = SUBJECTS.filter((s) => s.mode === 'online');
     const offline = SUBJECTS.filter((s) => s.mode !== 'online');
+    if (online.length) box.style.setProperty('--rows', String(online.length));
     box.innerHTML = [...online, ...offline].map(courseRowHTML).join('');
   }
 
