@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:31:30Z",
+  "updated_at": "2026-12-23T15:31:36Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -61,6 +61,13 @@
       "kind": "image",
       "size": 257244,
       "drive_id": "17zv1sJMirJOxAf1nr_mB0p4zgcYmTRSx"
+    },
+    {
+      "id": "254",
+      "title": "السبورة الثالثة",
+      "kind": "image",
+      "size": 290366,
+      "drive_id": "17_G6zxKlKaaL2grEnBV22b4t_7uQg7hM"
     }
   ],
   "failed": [],
