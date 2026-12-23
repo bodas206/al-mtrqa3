@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:32:55Z",
+  "updated_at": "2026-12-23T15:33:00Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -145,6 +145,13 @@
       "kind": "audio",
       "size": 70104960,
       "drive_id": "17UMzIivpJ8kh2y3YMTIEMghcKW-bAc9w"
+    },
+    {
+      "id": "627",
+      "title": "مذكرة الشرح",
+      "kind": "pdf",
+      "size": 2684902,
+      "drive_id": "1-QPc-pnoVAGB6hjInqpbuW5eJ5seAhtc"
     }
   ],
   "failed": [],
