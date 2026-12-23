@@ -3,10 +3,19 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:30:24Z",
+  "updated_at": "2026-12-23T15:30:42Z",
   "requested_by": "مصطفى إبراهيم",
-  "added": [],
+  "added": [
+    {
+      "id": "246",
+      "title": "السبورة الاولي",
+      "kind": "image",
+      "size": 129127,
+      "drive_id": "1lRD0o7I47Aa7kNfUZ65pEYsxS4iQbV-B"
+    }
+  ],
   "failed": [],
   "error": null,
-  "finished_at": null
+  "finished_at": null,
+  "total_files": 39
 }
