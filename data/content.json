@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:49Z",
+  "updated": "2026-12-23T15:33:54Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -975,6 +975,19 @@
           "order": 27,
           "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
           "added_at": "2026-12-23T15:33:48Z"
+        },
+        "817": {
+          "drive_id": "1VaeZUn4QN7KXvLPDZeKkimGqHT9eHmgT",
+          "name": "817-مذكرة اسئلة مراجعة الميدترم لدكتور لؤي.pdf",
+          "size": 577725,
+          "title": "مذكرة اسئلة مراجعة الميدترم لدكتور لؤي",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch09",
+          "chapter_title": "المحاضرة التاسعة ( شرح شبتر ١ + حل مذكرة اسئلة الميدترم لدكتور لؤي )",
+          "order": 28,
+          "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
+          "added_at": "2026-12-23T15:33:54Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
