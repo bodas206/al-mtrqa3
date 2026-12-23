@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:31:04Z",
+  "updated": "2026-12-23T15:31:09Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -663,6 +663,19 @@
           "order": 3,
           "folder_id": "1yCutqHGs5YAXffLRcQTG4sVXcA8IBIM5",
           "added_at": "2026-12-23T15:31:04Z"
+        },
+        "250": {
+          "drive_id": "1gGCLIKb_z2sjQCT8QW5ZZm6c1HNfU04-",
+          "name": "250-السبورة.jpg",
+          "size": 185948,
+          "title": "السبورة",
+          "kind": "image",
+          "mime": "image/jpeg",
+          "chapter": "ch01",
+          "chapter_title": "المحاضرة الثانية",
+          "order": 4,
+          "folder_id": "1yCutqHGs5YAXffLRcQTG4sVXcA8IBIM5",
+          "added_at": "2026-12-23T15:31:09Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
