@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:31:34Z",
+  "updated": "2026-12-23T15:31:44Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -728,6 +728,19 @@
           "order": 8,
           "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
           "added_at": "2026-12-23T15:31:34Z"
+        },
+        "304": {
+          "drive_id": "1EH_SY_oUmuTxK1gYbJRVH1abChTPZKok",
+          "name": "304-ريكورد المحاضرة الرابعة.m4a",
+          "size": 62262059,
+          "title": "ريكورد المحاضرة الرابعة",
+          "kind": "audio",
+          "mime": "audio/mp4",
+          "chapter": "ch03",
+          "chapter_title": "المحاضرة الرابعة",
+          "order": 9,
+          "folder_id": "15WB_cXCZ6-j6dg3veOyC79OvYE1Cykr2",
+          "added_at": "2026-12-23T15:31:44Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
