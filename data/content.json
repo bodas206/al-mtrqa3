@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:32:43Z",
+  "updated": "2026-12-23T15:32:53Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -858,6 +858,19 @@
           "order": 18,
           "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5",
           "added_at": "2026-12-23T15:32:42Z"
+        },
+        "626": {
+          "drive_id": "17UMzIivpJ8kh2y3YMTIEMghcKW-bAc9w",
+          "name": "626-ريكورد.mp3",
+          "size": 70104960,
+          "title": "ريكورد",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch06",
+          "chapter_title": "المحاضرة السابعة",
+          "order": 19,
+          "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5",
+          "added_at": "2026-12-23T15:32:53Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
