@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:32:53Z",
+  "updated": "2026-12-23T15:32:59Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -871,6 +871,19 @@
           "order": 19,
           "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5",
           "added_at": "2026-12-23T15:32:53Z"
+        },
+        "627": {
+          "drive_id": "1-QPc-pnoVAGB6hjInqpbuW5eJ5seAhtc",
+          "name": "627-مذكرة الشرح.pdf",
+          "size": 2684902,
+          "title": "مذكرة الشرح",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch06",
+          "chapter_title": "المحاضرة السابعة",
+          "order": 20,
+          "folder_id": "1LwHGu2VdATl-yyF3oJ2DCtoPPaOmAEz5",
+          "added_at": "2026-12-23T15:32:59Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
