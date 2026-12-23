@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:32:19Z",
+  "updated_at": "2026-12-23T15:32:24Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -110,6 +110,13 @@
       "kind": "pdf",
       "size": 1105999,
       "drive_id": "1jiAMn7TqfPf9d2mwMpX_gS3KQ7lTW1_y"
+    },
+    {
+      "id": "456",
+      "title": "سبورة حل مسائل شبتر ٢",
+      "kind": "pdf",
+      "size": 1184167,
+      "drive_id": "1_FGK54ZFixAYo5Vn9jN-JZsj90J6r06O"
     }
   ],
   "failed": [],
