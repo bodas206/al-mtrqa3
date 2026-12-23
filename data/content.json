@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:56Z",
+  "updated": "2026-12-23T15:35:01Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1124,6 +1124,19 @@
           "order": 37,
           "folder_id": "1NV7M8AbP2O_09zhdVBB-24Oms7-RX1fT",
           "added_at": "2026-12-23T15:34:53Z"
+        },
+        "1010": {
+          "drive_id": "19Wn50jyQTzpmF4fE6XeKsacBjYz9W-FM",
+          "name": "1010-ريكورد.mp3",
+          "size": 19965196,
+          "title": "ريكورد",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch13",
+          "chapter_title": "المحاضرة رقم ١٣",
+          "order": 38,
+          "folder_id": "1oLy82ry5vv2vb6S1N3GUqOMz9hjJTVP_",
+          "added_at": "2026-12-23T15:35:01Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
