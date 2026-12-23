@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:32:23Z",
+  "updated": "2026-12-23T15:32:32Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -819,6 +819,19 @@
           "order": 15,
           "folder_id": "16D76wqlt589qM0H7MG1CcBlnJaDHMl6V",
           "added_at": "2026-12-23T15:32:23Z"
+        },
+        "563": {
+          "drive_id": "1invxars28GH3hkL9yss9QYX8ANu9Edrv",
+          "name": "563-ريكورد شرح chapter 3  cost measurement theories  الجزء الاو ل.mp3",
+          "size": 71021740,
+          "title": "ريكورد شرح chapter 3  cost measurement theories  الجزء الاو ل",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch05",
+          "chapter_title": "المحاضرة السادسة",
+          "order": 16,
+          "folder_id": "1ji4PztDHMfcz0idA6Dl5g5WECtUN6_bY",
+          "added_at": "2026-12-23T15:32:31Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
