@@ -313,11 +313,15 @@ img, svg { display: block; }
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 .field input::placeholder { color: #9a9ca1; font-weight: 500; }
+.field input[dir="ltr"] { direction: ltr; text-align: right; letter-spacing: .6px; }
+.field input[dir="ltr"]::placeholder { text-align: right; letter-spacing: 0; }
 .field input:focus {
   border-color: var(--online-bright);
   background: #fff;
   box-shadow: 0 0 0 4px rgba(16, 17, 20, .10);
 }
+.field { position: relative; }
+.field .pw-eye { box-shadow: none; }
 .pw-wrap { position: relative; display: block; }
 .pw-wrap input { padding-left: 52px; }
 .pw-eye {
