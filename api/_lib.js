@@ -119,7 +119,7 @@ export const USERS_PATH = "data/users.json";
 function normalize(data) {
   let changed = false;
   for (const u of data.users) {
-    const c = String(u.code || u.username || u.password || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const c = String(u.code || u.username || u.password || "").trim().toUpperCase();
     if (u.username) { delete u.username; changed = true; }
     if (u.password) { delete u.password; changed = true; }
     if (c && u.code !== c) { u.code = c; changed = true; }
@@ -166,7 +166,8 @@ export async function authUser(req, roles = null) {
     const data = await loadUsers();
     const u = data.users.find((x) => x.id === p.sub);
     if (!u || !u.active) return null;
-    return { role: "student", sub: u.id, name: "", username: u.code || u.username || "", user: u };
+    const c = u.code || u.username || "";
+    return { role: "student", sub: u.id, name: "", username: c, user: { ...u, code: c } };
   }
   return null;
 }

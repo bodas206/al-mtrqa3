@@ -20,10 +20,20 @@
 }
 
 :root {
-  --bg: #f2f2f3;
+  --bg: #f5f6f7;
   --ink: #0f1012;
   --ink-2: #2c2e33;
   --muted: #6d7076;
+
+  /* solid colours drawn from the black RA7 mark */
+  --c-red: #d93025;
+  --c-amber: #e8a317;
+  --c-green: #188038;
+  --c-blue: #1a73e8;
+  --c-teal: #0f766e;
+  --c-violet: #6d28d9;
+  --c-orange: #c2410c;
+  --c-rose: #be185d;
   --line: rgba(15, 16, 18, .10);
   --white: #ffffff;
 
@@ -86,17 +96,17 @@ img, svg { display: block; }
   pointer-events: none;
   overflow: hidden;
   background:
-    linear-gradient(165deg, #f7f7f8 0%, #f1f1f2 40%, #ececee 72%, #e7e7e9 100%);
+    linear-gradient(165deg, #fbfbfc 0%, #f4f5f7 42%, #eef0f3 74%, #e9ecf0 100%);
 }
 .bg-scene::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(15, 16, 18, .09) 1px, transparent 1.4px);
+  background-image: radial-gradient(rgba(15, 16, 18, .08) 1px, transparent 1.4px);
   background-size: 28px 28px;
   -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 12%, #000 0%, transparent 72%);
   mask-image: radial-gradient(ellipse 80% 65% at 50% 12%, #000 0%, transparent 72%);
-  opacity: .5;
+  opacity: .45;
 }
 .orb {
   position: absolute;
@@ -109,19 +119,21 @@ img, svg { display: block; }
 .orb-1 {
   width: 560px; height: 560px;
   top: -210px; right: -140px;
-  background: radial-gradient(circle at 32% 32%, #d9dadd, #a9abb0 55%, transparent 72%);
+  background: radial-gradient(circle at 32% 32%, #ffd54a, #ff8a3d 55%, transparent 72%);
+  opacity: .42;
 }
 .orb-2 {
   width: 500px; height: 500px;
   bottom: -220px; left: -140px;
-  background: radial-gradient(circle at 32% 32%, #e2e3e5, #b6b8bc 55%, transparent 72%);
+  background: radial-gradient(circle at 32% 32%, #7cc4ff, #3b82f6 55%, transparent 72%);
+  opacity: .36;
   animation-delay: -7s;
 }
 .orb-3 {
   width: 380px; height: 380px;
   top: 34%; left: 36%;
-  opacity: .28;
-  background: radial-gradient(circle at 32% 32%, #ededee, #c4c6ca 55%, transparent 72%);
+  opacity: .3;
+  background: radial-gradient(circle at 32% 32%, #7ee0a8, #16a34a 55%, transparent 72%);
   animation-delay: -12s;
 }
 @keyframes orbFloat {
@@ -191,6 +203,20 @@ img, svg { display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .brand-text strong { font-weight: 900; font-size: 1.18rem; letter-spacing: .2px; }
 .brand-text small { font-weight: 600; font-size: .72rem; color: var(--muted); }
+.brand-app .brand-text strong { font-size: 1.3rem; letter-spacing: .6px; }
+
+/* centered RA7 wordmark used under login cards */
+.brand-foot {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-align: center;
+}
+.brand-foot strong { font-weight: 900; font-size: 1.02rem; letter-spacing: .4px; }
+.brand-foot small { font-weight: 600; font-size: .64rem; color: var(--muted); letter-spacing: .3px; }
 .brand-lg { gap: 15px; }
 .brand-lg .logo3d { width: 62px; height: 62px; border-radius: 20px; }
 .brand-lg .brand-text strong { font-size: 1.55rem; }
@@ -406,7 +432,8 @@ img, svg { display: block; }
   padding-top: 16px;
   border-top: 1px dashed rgba(15, 16, 18, .14);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  justify-content: center;
   align-items: center;
   gap: 7px;
   text-align: center;
@@ -474,17 +501,10 @@ img, svg { display: block; }
 
 /* ----------------------------------------------------------- main ------ */
 .main { width: 100%; max-width: 1180px; margin: 0 auto; padding: 26px 18px 40px; flex: 1; }
-.site-footer {
-  padding: 20px 18px 30px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: .78rem;
-  font-weight: 600;
-  opacity: .85;
-}
+.site-footer { display: none; }
+.footer-brand { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.35; }
+.footer-brand strong { font-weight: 900; font-size: 1.02rem; letter-spacing: .4px; }
+.footer-brand small { font-weight: 600; font-size: .64rem; color: var(--muted); letter-spacing: .3px; }
 
 /* ----------------------------------------------------------- hero ------ */
 .hero {

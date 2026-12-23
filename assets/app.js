@@ -6,19 +6,8 @@
 
   const TOKEN_KEY = 'mtrqa3_token';
 
-  const GEN_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-  function formatCode(v) {
-    const c = normCode(v);
-    return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : String(v || '').toUpperCase();
-  }
-  function genCode() {
-    const arr = new Uint32Array(12);
-    crypto.getRandomValues(arr);
-    let s = '';
-    for (let i = 0; i < arr.length; i++) s += GEN_CHARS[arr[i] % GEN_CHARS.length];
-    return formatCode(s);
-  }
+  function normCode(v) { return String(v || '').trim().toUpperCase(); }
+  function formatCode(v) { return normCode(v); }
 
   const SUBJECTS = [
     { id: '2296', ar: 'المحاسبة التكاليفية', base: 'Cost Accounting', mode: 'online', icon: 'cost', teacher: 'Ahmed Tarek' },
@@ -711,11 +700,10 @@
     if (codeInp) {
       codeInp.addEventListener('input', () => {
         const pos = codeInp.selectionStart;
-        const before = codeInp.value;
-        const clean = formatCode(before);
-        if (clean !== before) {
-          codeInp.value = clean;
-          try { codeInp.setSelectionRange(Math.min(clean.length, pos + (clean.length - before.length)), Math.min(clean.length, pos + (clean.length - before.length))); } catch { /* ignore */ }
+        const up = codeInp.value.toUpperCase();
+        if (up !== codeInp.value) {
+          codeInp.value = up;
+          try { codeInp.setSelectionRange(pos, pos); } catch { /* ignore */ }
         }
       });
     }

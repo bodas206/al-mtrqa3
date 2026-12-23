@@ -6,6 +6,7 @@
 
   const TOKEN_KEY = 'mtrqa3_admin_token';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const MIN_CODE = 1, MAX_CODE = 32;
   const svg = (inner) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 
@@ -77,17 +78,15 @@
     }
   }
 
-  function normCode(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-  function formatCode(v) {
-    const c = normCode(v);
-    return c.length === 12 ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}` : String(v || '').toUpperCase();
-  }
+  function normCode(v) { return String(v || '').trim().toUpperCase(); }
+  function formatCode(v) { return normCode(v); }
   function genCode() {
-    const arr = new Uint32Array(12);
+    const len = 6;
+    const arr = new Uint32Array(len);
     crypto.getRandomValues(arr);
     let s = '';
     for (let i = 0; i < arr.length; i++) s += CODE_CHARS[arr[i] % CODE_CHARS.length];
-    return formatCode(s);
+    return s;
   }
 
   async function copyText(text) {
@@ -197,7 +196,9 @@
   function renderCourses() {
     const box = $('#courses-list');
     if (!box) return;
-    box.innerHTML = SUBJECTS.map(courseRowHTML).join('');
+    const online = SUBJECTS.filter((s) => s.mode === 'online');
+    const offline = SUBJECTS.filter((s) => s.mode !== 'online');
+    box.innerHTML = [...online, ...offline].map(courseRowHTML).join('');
   }
 
   function updateCourseUI(id) {
@@ -453,7 +454,7 @@
     let code = '';
     if (rawCode) {
       code = normCode(rawCode);
-      if (code.length !== 12) return toast('الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)', 'error');
+      if (code.length < MIN_CODE || code.length > MAX_CODE) return toast(`الكود لازم يكون من ${MIN_CODE} لـ ${MAX_CODE} حرف/رقم`, 'error');
     }
     busy = true;
     const btn = $('#add-btn');
@@ -497,7 +498,8 @@
     err.classList.add('hidden');
     const id = $('#edit-id').value;
     const code = $('#edit-code').value.trim();
-    if (normCode(code).length !== 12) { err.textContent = 'الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)'; err.classList.remove('hidden'); return; }
+    const nc = normCode(code);
+    if (nc.length < MIN_CODE || nc.length > MAX_CODE) { err.textContent = `الكود لازم يكون من ${MIN_CODE} لـ ${MAX_CODE} حرف/رقم`; err.classList.remove('hidden'); return; }
     const btn = $('#edit-save');
     const old = btn.innerHTML;
     btn.disabled = true;
@@ -571,6 +573,13 @@
     if (ics[1]) ics[1].innerHTML = ICON.active;
     if (ics[2]) ics[2].innerHTML = ICON.inactive;
 
+    ['#add-code', '#edit-code'].forEach((sel) => {
+      const inp = $(sel);
+      if (inp) inp.addEventListener('input', () => {
+        const v = inp.value.toUpperCase();
+        if (v !== inp.value) inp.value = v;
+      });
+    });
     $('#admin-login-form').addEventListener('submit', doLogin);
     $('#admin-eye').addEventListener('click', () => {
       const inp = $('#admin-code');

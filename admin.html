@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/styles.css?v=ra7-4">
-  <link rel="stylesheet" href="/assets/admin.css?v=ra7-3">
+  <link rel="stylesheet" href="/assets/styles.css?v=ra7-5">
+  <link rel="stylesheet" href="/assets/admin.css?v=ra7-4">
 </head>
 <body class="admin-body">
   <div class="bg-scene admin-bg" aria-hidden="true">
@@ -51,7 +51,7 @@
           <a href="/" class="admin-back-link">← رجوع لموقع الطلاب</a>
         </div>
       </div>
-      <div class="brand brand-foot">
+      <div class="brand-foot">
         <strong>RA7</strong>
         <small dir="ltr" lang="en">Powered By RA7</small>
       </div>
@@ -66,7 +66,7 @@
           <span class="logo3d"><img src="/assets/favicon.svg" alt=""></span>
           <span class="brand-text">
             <strong>RA7</strong>
-            <small>لوحة الإدارة · أكواد الطلاب</small>
+            <small>لوحة الإدارة</small>
           </span>
         </div>
         <div class="topbar-actions">
@@ -82,8 +82,8 @@
       <div class="admin-hero">
         <div>
           <span class="admin-pill">لوحة التحكم</span>
-          <h1>إدارة أكواد الطلاب</h1>
-          <p>كل طالب بيدخل بكود تفعيل بس — من غير أي بيانات. ولّد أو أنشئ أكواد، أوقفها أو احذفها، من هنا.</p>
+          <h1>أكواد الطلاب</h1>
+          <p>كل طالب بيدخل بكود تفعيل بس — من غير أي بيانات.</p>
         </div>
         <div class="admin-stats">
           <div class="astat"><span class="astat-ic total">…</span><div><strong id="stat-total">0</strong><small>إجمالي الأكواد</small></div></div>
@@ -102,7 +102,7 @@
         <form id="add-form" class="add-grid" novalidate autocomplete="off">
           <label class="field">
             <span>الكود (اختياري)</span>
-            <input id="add-code" type="text" dir="ltr" maxlength="14" placeholder="اتركه فاضي = توليد تلقائي" spellcheck="false">
+            <input id="add-code" type="text" dir="ltr" maxlength="16" placeholder="اتركه فاضي = توليد تلقائي" spellcheck="false">
           </label>
           <label class="field">
             <span>عدد الأكواد</span>
@@ -154,16 +154,14 @@
           </div>
           <span class="panel-hint">للإدارة فقط</span>
         </div>
+        <div class="cols-head">
+          <span class="col-tag on"><i></i> أونلاين</span>
+          <span class="col-tag off"><i></i> أوفلاين</span>
+        </div>
         <div id="courses-list" class="courses-list"></div>
       </section>
     </main>
 
-    <footer class="site-footer site-footer-admin">
-      <span class="footer-brand">
-        <strong>RA7</strong>
-        <small dir="ltr" lang="en">Powered By RA7</small>
-      </span>
-    </footer>
   </div>
 
   <!-- edit code dialog -->
@@ -178,7 +176,7 @@
       <input type="hidden" id="edit-id">
       <label class="field">
         <span>الكود الجديد</span>
-        <input id="edit-code" type="text" dir="ltr" maxlength="14" placeholder="XXXX-XXXX-XXXX" spellcheck="false" required>
+        <input id="edit-code" type="text" dir="ltr" maxlength="16" placeholder="مثال: A7K9" spellcheck="false" required>
       </label>
       <div id="edit-error" class="form-error hidden"></div>
       <div class="dialog-actions">
@@ -204,6 +202,6 @@
   </dialog>
 
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
-  <script src="/assets/admin.js?v=ra7-3" defer></script>
+  <script src="/assets/admin.js?v=ra7-4" defer></script>
 </body>
 </html>
