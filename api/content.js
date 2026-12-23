@@ -1,4 +1,4 @@
-// Al-Mtrqa3 — course content catalog (organization + Drive file ids)
+// Al-Mtrqa3 (Account data lives in the private data repo.) — course content catalog (organization + Drive file ids)
 import { json, authUser, ghGetFile } from "./_lib.js";
 
 export default async function handler(req, res) {
