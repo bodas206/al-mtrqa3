@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:54Z",
+  "updated": "2026-12-23T15:34:04Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -988,6 +988,19 @@
           "order": 28,
           "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
           "added_at": "2026-12-23T15:33:54Z"
+        },
+        "818": {
+          "drive_id": "1dmkQUtbvT-95CYLT5HA8qE5Y32U9H6UK",
+          "name": "818-الريكورد.mp3",
+          "size": 72686592,
+          "title": "الريكورد",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch10",
+          "chapter_title": "المحاضرة العاشرة ( شرح مداخل وطرق اعداد قائمة الدخل بطريقة د. لؤي اللي عطاها في المحاضرة واللي هنمش بيها في الامتحان لو طلب مني اعمل قائمة الدخل بالاربع طرق )",
+          "order": 29,
+          "folder_id": "1nwwf4sXp1fibWv17n0j9K3_aTEbFeq4c",
+          "added_at": "2026-12-23T15:34:04Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
