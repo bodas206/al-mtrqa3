@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:34:26.725Z",
   "started_at": "2026-12-23T15:34:42Z",
-  "updated_at": "2026-12-23T15:35:08Z",
+  "updated_at": "2026-12-23T15:35:14Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -19,6 +19,13 @@
       "kind": "pdf",
       "size": 3145,
       "drive_id": "14W-ZkTVqR0AwWgiHokzHiVx6ya98PFA8"
+    },
+    {
+      "id": "1007",
+      "title": "مذكرة المسائل",
+      "kind": "pdf",
+      "size": 614379,
+      "drive_id": "1l5DrocZ45wDb1TozFEKe9Frh2heTTK9Z"
     }
   ],
   "failed": [],
