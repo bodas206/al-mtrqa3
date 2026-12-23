@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Al-Mtrqa3 — منصة الفرقة الثالثة</title>
+  <meta name="description" content="Al-Mtrqa3 — مواد الفرقة الثالثة أونلاين وأوفلاين في مكان واحد.">
+  <meta name="theme-color" content="#0f2d3a">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="bg-scene" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- boot -->
+  <div id="boot" class="boot">
+    <div class="boot-logo">
+      <img src="/assets/favicon.svg" alt="">
+    </div>
+    <div class="boot-dots"><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- student login -->
+  <section id="login-view" class="login-view hidden">
+    <div class="login-wrap">
+      <div class="brand brand-lg">
+        <span class="logo3d"><img src="/assets/favicon.svg" alt="Al-Mtrqa3"></span>
+        <span class="brand-text">
+          <strong>Al-Mtrqa3</strong>
+          <small>منصة الفرقة الثالثة · الترم الأول</small>
+        </span>
+      </div>
+
+      <div class="login-card">
+        <div class="login-head">
+          <div class="login-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <h1>تسجيل دخول الطلاب</h1>
+          <p>ادخل ببيانات حسابك للوصول إلى المواد</p>
+        </div>
+
+        <form id="login-form" novalidate autocomplete="on">
+          <label class="field">
+            <span>اسم المستخدم</span>
+            <input id="login-username" name="username" type="text" autocomplete="username" placeholder="اسم المستخدم" required>
+          </label>
+          <label class="field">
+            <span>كلمة السر</span>
+            <span class="pw-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <button type="button" id="login-eye" class="pw-eye" aria-label="إظهار كلمة السر" title="إظهار كلمة السر">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              </button>
+            </span>
+          </label>
+          <div id="login-error" class="form-error hidden" role="alert"></div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-lg">
+            <span>دخول</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-7 7 7 7"/></svg>
+          </button>
+        </form>
+
+        <div class="login-foot">
+          <span>الحساب بتاعك مش موجود؟ الإدارة هي اللي بتنشئ الحسابات.</span>
+          <a href="/admin">دخول الإدارة</a>
+        </div>
+      </div>
+
+      <p class="login-note">Al-Mtrqa3 · مواد الفرقة الثالثة مرتبة وسهلة</p>
+    </div>
+  </section>
+
+  <!-- student app -->
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand brand-btn" id="home-brand" title="الرئيسية">
+          <span class="logo3d"><img src="/assets/favicon.svg" alt=""></span>
+          <span class="brand-text">
+            <strong>Al-Mtrqa3</strong>
+            <small>الفرقة الثالثة · الترم الأول</small>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <div class="user-chip" title="الطالب">
+            <span class="user-avatar" id="user-avatar">ط</span>
+            <span class="user-name" id="user-name"></span>
+          </div>
+          <button class="icon-btn" id="logout-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="home-view"></section>
+      <section id="subject-view" class="hidden"></section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Al-Mtrqa3 — مواد الفرقة الثالثة</span>
+      <span class="dot">·</span>
+      <span>أونلاين وأوفلاين في مكان واحد</span>
+    </footer>
+  </div>
+
+  <!-- file viewer -->
+  <div id="viewer" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="viewer-panel">
+      <div class="viewer-head">
+        <div class="viewer-title-wrap">
+          <span id="viewer-kind" class="kind-pill"></span>
+          <h3 id="viewer-title"></h3>
+        </div>
+        <button class="icon-btn" id="viewer-close" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="viewer-body" id="viewer-body"></div>
+      <div class="viewer-foot">
+        <span id="viewer-meta" class="muted"></span>
+        <a id="viewer-drive" class="btn btn-soft btn-sm" target="_blank" rel="noopener">فتح في Google Drive</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

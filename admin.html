@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>لوحة الإدارة — Al-Mtrqa3</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1b2440">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body class="admin-body">
+  <div class="bg-scene admin-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="admin-boot" class="boot">
+    <div class="boot-logo"><img src="/assets/favicon.svg" alt=""></div>
+    <div class="boot-dots"><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- admin login -->
+  <section id="admin-login" class="login-view hidden">
+    <div class="login-wrap">
+      <div class="brand brand-lg">
+        <span class="logo3d"><img src="/assets/favicon.svg" alt="Al-Mtrqa3"></span>
+        <span class="brand-text">
+          <strong>Al-Mtrqa3</strong>
+          <small>لوحة الإدارة</small>
+        </span>
+      </div>
+
+      <div class="login-card admin-login-card">
+        <div class="login-head">
+          <div class="login-icon admin-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.3-2.8 7.3-7 8.8-4.2-1.5-7-4.5-7-8.8V5.8L12 3Z"/><path d="M9.2 12l2 2 3.6-3.8"/></svg>
+          </div>
+          <h1>دخول الإدارة</h1>
+          <p>صفحة منفصلة لإدارة حسابات الطلاب</p>
+        </div>
+        <form id="admin-login-form" novalidate>
+          <label class="field">
+            <span>اسم مستخدم الإدارة</span>
+            <input id="admin-username" type="text" autocomplete="username" placeholder="اسم المستخدم" required>
+          </label>
+          <label class="field">
+            <span>كلمة السر</span>
+            <span class="pw-wrap">
+              <input id="admin-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <button type="button" id="admin-eye" class="pw-eye" aria-label="إظهار كلمة السر" title="إظهار كلمة السر">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+              </button>
+            </span>
+          </label>
+          <div id="admin-login-error" class="form-error hidden" role="alert"></div>
+          <button type="submit" id="admin-login-btn" class="btn btn-primary btn-lg admin-btn-primary">
+            <span>دخول لوحة الإدارة</span>
+          </button>
+        </form>
+        <div class="login-foot">
+          <a href="/" class="admin-back-link">← رجوع لموقع الطلاب</a>
+        </div>
+      </div>
+      <p class="login-note">Al-Mtrqa3 · لوحة الإدارة</p>
+    </div>
+  </section>
+
+  <!-- admin app -->
+  <div id="admin-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner admin-topbar">
+        <div class="brand">
+          <span class="logo3d"><img src="/assets/favicon.svg" alt=""></span>
+          <span class="brand-text">
+            <strong>Al-Mtrqa3</strong>
+            <small>لوحة الإدارة · حسابات الطلاب</small>
+          </span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-soft btn-sm" href="/" target="_blank" rel="noopener">الموقع</a>
+          <button class="icon-btn" id="admin-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main admin-main">
+      <div class="admin-hero">
+        <div>
+          <span class="admin-pill">لوحة التحكم</span>
+          <h1>إدارة حسابات الطلاب</h1>
+          <p>إنشاء الحسابات، إيقافها أو حذفها، والاطلاع على كلمات السر — كل ده في مكان واحد.</p>
+        </div>
+        <div class="admin-stats">
+          <div class="astat"><span class="astat-ic total">…</span><div><strong id="stat-total">0</strong><small>إجمالي الطلاب</small></div></div>
+          <div class="astat"><span class="astat-ic active">…</span><div><strong id="stat-active">0</strong><small>نشط</small></div></div>
+          <div class="astat"><span class="astat-ic inactive">…</span><div><strong id="stat-inactive">0</strong><small>موقوف</small></div></div>
+        </div>
+      </div>
+
+      <section class="admin-panel add-panel">
+        <div class="panel-head">
+          <div>
+            <h2>إضافة طالب جديد</h2>
+            <p>الحساب يشتغل فورًا على منصة Al-Mtrqa3</p>
+          </div>
+        </div>
+        <form id="add-form" class="add-grid" novalidate autocomplete="off">
+          <label class="field">
+            <span>الاسم الكامل</span>
+            <input id="add-name" type="text" placeholder="مثال: مصطفى إبراهيم" required>
+          </label>
+          <label class="field">
+            <span>اسم المستخدم</span>
+            <input id="add-username" type="text" placeholder="حروف إنجليزية وأرقام (3–24)" dir="ltr" required>
+          </label>
+          <label class="field">
+            <span>كلمة السر</span>
+            <span class="pw-wrap add-pw-wrap">
+              <input id="add-password" type="text" placeholder="6 أحرف على الأقل" dir="ltr" required>
+              <button type="button" class="pw-gen" id="add-gen" title="توليد كلمة سر">توليد</button>
+            </span>
+          </label>
+          <label class="field">
+            <span>الهاتف</span>
+            <input id="add-phone" type="tel" placeholder="01xxxxxxxxx" dir="ltr">
+          </label>
+          <label class="field">
+            <span>البريد الإلكتروني (اختياري)</span>
+            <input id="add-email" type="email" placeholder="name@example.com" dir="ltr">
+          </label>
+          <div class="add-submit">
+            <button type="submit" id="add-btn" class="btn btn-primary admin-btn-primary">
+              <span>إضافة الطالب</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel list-panel">
+        <div class="panel-head">
+          <div>
+            <h2>الطلاب</h2>
+            <p id="users-updated">—</p>
+          </div>
+          <button type="button" id="refresh-users" class="btn btn-soft btn-sm">تحديث القائمة</button>
+        </div>
+        <div class="table-wrap">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>الطالب</th>
+                <th>كلمة السر</th>
+                <th>الهاتف / البريد</th>
+                <th>الحالة</th>
+                <th>آخر دخول</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+        <div id="users-empty" class="admin-empty hidden">
+          <div class="empty-3d admin-empty-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.5-3.5 3-5.6 6.5-5.6s6 2.1 6.5 5.6"/><path d="M18 8v6"/><path d="M15 11h6"/></svg>
+          </div>
+          <h3>لسه مفيش طلاب</h3>
+          <p>أضف أول طالب من الفورم اللي فوق وهيتحفظ فورًا.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- edit dialog -->
+  <dialog id="edit-dialog" class="admin-dialog">
+    <form id="edit-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h3>تعديل بيانات الطالب</h3>
+        <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="edit-id">
+      <label class="field"><span>الاسم الكامل</span><input id="edit-name" type="text" required></label>
+      <label class="field"><span>اسم المستخدم</span><input id="edit-username" type="text" dir="ltr" required></label>
+      <label class="field"><span>الهاتف</span><input id="edit-phone" type="tel" dir="ltr"></label>
+      <label class="field"><span>البريد الإلكتروني</span><input id="edit-email" type="email" dir="ltr"></label>
+      <div id="edit-error" class="form-error hidden"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-soft" data-dialog-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary admin-btn-primary" id="edit-save">حفظ التعديلات</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- password dialog -->
+  <dialog id="pw-dialog" class="admin-dialog">
+    <form id="pw-form" method="dialog" novalidate>
+      <div class="dialog-head">
+        <h3>تغيير كلمة السر</h3>
+        <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="pw-id">
+      <p class="dialog-note" id="pw-note">—</p>
+      <label class="field">
+        <span>كلمة السر الجديدة</span>
+        <span class="pw-wrap add-pw-wrap">
+          <input id="pw-input" type="text" dir="ltr" placeholder="6 أحرف على الأقل" required>
+          <button type="button" class="pw-gen" id="pw-gen" title="توليد كلمة سر">توليد</button>
+        </span>
+      </label>
+      <div id="pw-error" class="form-error hidden"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-soft" data-dialog-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary admin-btn-primary" id="pw-save">حفظ كلمة السر</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- delete dialog -->
+  <dialog id="del-dialog" class="admin-dialog">
+    <div class="dialog-head">
+      <h3>حذف الطالب</h3>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="dialog-note" id="del-note">—</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-soft" data-dialog-close>إلغاء</button>
+      <button type="button" class="btn admin-btn-danger" id="del-confirm">حذف نهائي</button>
+    </div>
+  </dialog>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script src="/assets/admin.js" defer></script>
+</body>
+</html>
