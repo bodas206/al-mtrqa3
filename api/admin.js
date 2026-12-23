@@ -39,6 +39,31 @@ function genCode(taken = new Set()) {
   throw new Error("code generation failed");
 }
 
+// The meaningful code of a record (legacy rows may only have username/password).
+function identOf(u) {
+  return normCode(u.code ?? "") || normCode(u.username) || normCode(u.password);
+}
+
+function codeOnly(u) {
+  const c = identOf(u);
+  return { ...studentSafe(u), code: u.code ? formatCode(u.code) : formatCode(c), username: formatCode(c) };
+}
+
+// Drop personal data (name / phone / email / password) left over in legacy records.
+function stripPersonal(u) {
+  let changed = false;
+  const id = identOf(u);
+  for (const k of ["name", "phone", "email", "password", "username"]) {
+    if (k in u) { delete u[k]; changed = true; }
+  }
+  if (!u.code && id) { u.code = formatCode(id); changed = true; }
+  if (!u.id) { u.id = "u_" + crypto.randomBytes(5).toString("hex"); changed = true; }
+  if (!u.created) { u.created = new Date().toISOString(); changed = true; }
+  if (u.last_login === undefined) { u.last_login = ""; changed = true; }
+  if (u.active === undefined) { u.active = true; changed = true; }
+  return changed;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "method not allowed" });
   const b = await readBody(req);
@@ -63,16 +88,16 @@ export default async function handler(req, res) {
   try {
     const data = await loadUsers();
     const users = data.users;
-    // legacy records may still carry a username/name — codes win
-    const codeOf = (u) => formatCode(u.code ?? u.username ?? "");
-    const identOf = (u) => normCode(u.code ?? u.username ?? "");
+    let dirty = false;
+    for (const u of users) if (stripPersonal(u)) dirty = true;
 
     if (action === "users") {
+      if (dirty) { try { await saveUsers(data); } catch { /* non-fatal */ } }
       const list = [...users].sort((a, b2) => String(b2.created || "").localeCompare(String(a.created || "")));
       return json(res, 200, {
         ok: true,
         updated: data.updated || null,
-        users: list.map((u) => ({ ...studentSafe(u), code: codeOf(u) })),
+        users: list.map(codeOnly),
         stats: {
           total: users.length,
           active: users.filter((u) => u.active).length,
@@ -140,8 +165,9 @@ export default async function handler(req, res) {
         u.code = code;
       }
       if (b.active !== undefined) u.active = !!b.active;
+      stripPersonal(u);
       await saveUsers(data);
-      return json(res, 200, { ok: true, user: { ...studentSafe(u), code: codeOf(u) } });
+      return json(res, 200, { ok: true, user: codeOnly(u) });
     }
 
     if (action === "delete") {

@@ -116,12 +116,24 @@ export function bearer(req) {
 // ---------------------------------------------------------------- students --
 export const USERS_PATH = "data/users.json";
 
+function normalize(data) {
+  let changed = false;
+  for (const u of data.users) {
+    const c = String(u.code || u.username || u.password || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (u.username) { delete u.username; changed = true; }
+    if (u.password) { delete u.password; changed = true; }
+    if (c && u.code !== c) { u.code = c; changed = true; }
+  }
+  return changed;
+}
+
 export async function loadUsers() {
   const f = await ghGetFile(USERS_PATH);
   if (!f) return { updated: null, users: [] };
   try {
     const d = JSON.parse(f.content);
     if (!Array.isArray(d.users)) d.users = [];
+    normalize(d);
     return d;
   } catch {
     return { updated: null, users: [] };
