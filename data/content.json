@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:30:46Z",
+  "updated": "2026-12-23T15:30:54Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -637,6 +637,19 @@
           "order": 1,
           "folder_id": "14bccm28aYXdIPmOsoawB6RLJoNzL8EsJ",
           "added_at": "2026-12-23T15:30:45Z"
+        },
+        "248": {
+          "drive_id": "12JT1C7fYTytBNVJC51cqL-HqMDAEPoBy",
+          "name": "248-ريكورد الحصة الاولي.m4a",
+          "size": 23160574,
+          "title": "ريكورد الحصة الاولي",
+          "kind": "audio",
+          "mime": "audio/mp4",
+          "chapter": "ch00",
+          "chapter_title": "المحاضرة الاولي",
+          "order": 2,
+          "folder_id": "14bccm28aYXdIPmOsoawB6RLJoNzL8EsJ",
+          "added_at": "2026-12-23T15:30:54Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
