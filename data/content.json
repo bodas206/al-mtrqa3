@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:31:17Z",
+  "updated": "2026-12-23T15:31:23Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -689,6 +689,19 @@
           "order": 5,
           "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
           "added_at": "2026-12-23T15:31:17Z"
+        },
+        "252": {
+          "drive_id": "1xuA7jp_SjZN8XfCOAt-lalzE-ZkAkA0M",
+          "name": "252-السبورة الاولي.jpg",
+          "size": 333816,
+          "title": "السبورة الاولي",
+          "kind": "image",
+          "mime": "image/jpeg",
+          "chapter": "ch02",
+          "chapter_title": "المحاضرة الثالثة",
+          "order": 6,
+          "folder_id": "1kX6ncZKHB8gpQFR3w9l2awAR5GqlOSKy",
+          "added_at": "2026-12-23T15:31:23Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
