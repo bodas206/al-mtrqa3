@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:35:04Z",
+  "updated": "2026-12-23T15:35:07Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -546,6 +546,19 @@
           "order": 38,
           "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl",
           "added_at": "2026-12-23T15:34:55Z"
+        },
+        "1006": {
+          "drive_id": "14W-ZkTVqR0AwWgiHokzHiVx6ya98PFA8",
+          "name": "1006-السبورة.pdf",
+          "size": 3145,
+          "title": "السبورة",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch12",
+          "chapter_title": "المحاضرة رقم ١٢ حل ملف اسئلة لدكتور لؤي",
+          "order": 39,
+          "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl",
+          "added_at": "2026-12-23T15:35:04Z"
         }
       },
       "updated": "2026-12-23T15:34:47Z"
