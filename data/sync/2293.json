@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:31:11Z",
+  "updated_at": "2026-12-23T15:31:19Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -40,6 +40,13 @@
       "kind": "image",
       "size": 185948,
       "drive_id": "1gGCLIKb_z2sjQCT8QW5ZZm6c1HNfU04-"
+    },
+    {
+      "id": "251",
+      "title": "ريكورد الحصة الثالثة",
+      "kind": "audio",
+      "size": 43471603,
+      "drive_id": "1t5xMCi4E3YQhkHIrMtNwDEnjNBEc3Wom"
     }
   ],
   "failed": [],
