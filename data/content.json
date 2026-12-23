@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:37Z",
+  "updated": "2026-12-23T15:33:43Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -949,6 +949,19 @@
           "order": 25,
           "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
           "added_at": "2026-12-23T15:33:37Z"
+        },
+        "815": {
+          "drive_id": "1LuHUS8OU4qpFMFsqQ8ES-7-0uxZ8Ez9q",
+          "name": "815-السبورة.pdf",
+          "size": 875999,
+          "title": "السبورة",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch09",
+          "chapter_title": "المحاضرة التاسعة ( شرح شبتر ١ + حل مذكرة اسئلة الميدترم لدكتور لؤي )",
+          "order": 26,
+          "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
+          "added_at": "2026-12-23T15:33:43Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
