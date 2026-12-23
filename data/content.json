@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:28Z",
+  "updated": "2026-12-23T15:34:34Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1053,6 +1053,19 @@
           "order": 33,
           "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M",
           "added_at": "2026-12-23T15:34:28Z"
+        },
+        "823": {
+          "drive_id": "1cJNyS8WUTH9eq6s3XS5_qxOHiW9hlLdt",
+          "name": "823-مذكرة الاسئلة  د. لؤي.pdf",
+          "size": 578075,
+          "title": "مذكرة الاسئلة  د. لؤي",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch11",
+          "chapter_title": "المحاضرة رقم ١١ حل اسئلة علي شبتر ٣ لدكتور لؤي",
+          "order": 34,
+          "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M",
+          "added_at": "2026-12-23T15:34:34Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
