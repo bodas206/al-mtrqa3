@@ -429,9 +429,9 @@
     home.innerHTML = `
       <section class="hero">
         <div class="hero-copy">
-          <span class="hero-pill"><span class="pulse-dot"></span> الفرقة الثالثة · الترم الأول</span>
+          <span class="hero-pill"><span class="pulse-dot"></span> <span dir="ltr" lang="en">Powered By RA7</span></span>
           <h1>أهلًا، <span>${esc(firstName)}</span> 👋</h1>
-          <p>موادك كلها في مكان واحد — اختار المادة، وذاكر بهدوء. أول ما ينزل محتوى جديد هيظهر هنا على طول.</p>
+          <p>مواد تجارة إنجليزي للفرقة التالتة الترم الأول</p>
           <div class="hero-stats">
             <div class="hstat"><strong>10</strong><span>مواد</span></div>
             <div class="hstat"><strong>5</strong><span>أونلاين</span></div>
