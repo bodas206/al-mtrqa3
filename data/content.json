@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:33:43Z",
+  "updated": "2026-12-23T15:33:49Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -962,6 +962,19 @@
           "order": 26,
           "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
           "added_at": "2026-12-23T15:33:43Z"
+        },
+        "816": {
+          "drive_id": "1mhtFtr_AnZ668xMglaRfOJP-ThCVTM9V",
+          "name": "816-مذكرة شبتر ١.pdf",
+          "size": 1576299,
+          "title": "مذكرة شبتر ١",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch09",
+          "chapter_title": "المحاضرة التاسعة ( شرح شبتر ١ + حل مذكرة اسئلة الميدترم لدكتور لؤي )",
+          "order": 27,
+          "folder_id": "1cIj1fgeT3lqpM-LXU7_3SBsAB8FFNYUN",
+          "added_at": "2026-12-23T15:33:48Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
