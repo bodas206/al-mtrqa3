@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:53Z",
+  "updated": "2026-12-23T15:34:56Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -70,6 +70,11 @@
           "title": "المحاضرة رقم 11 حل مسائل علي شبتر 3 لدكتور لؤي + مراجعة الميدترم لدكتور اؤي",
           "order": 11,
           "folder_id": "1Vby33nCdZxMaANBVWzOwy_WPM2j0TtrT"
+        },
+        "ch12": {
+          "title": "المحاضرة رقم ١٢ حل ملف اسئلة لدكتور لؤي",
+          "order": 12,
+          "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl"
         }
       },
       "files": {
@@ -528,8 +533,22 @@
           "chapter_title": "المحاضرة رقم 11 حل مسائل علي شبتر 3 لدكتور لؤي + مراجعة الميدترم لدكتور اؤي",
           "order": 37,
           "folder_id": "1Vby33nCdZxMaANBVWzOwy_WPM2j0TtrT"
+        },
+        "1005": {
+          "drive_id": "1gcq3nm4snKPwb_h4dK_VcnkrlFyO_ELj",
+          "name": "1005-الفيديو.mp4",
+          "size": 177621212,
+          "title": "الفيديو",
+          "kind": "video",
+          "mime": "video/mp4",
+          "chapter": "ch12",
+          "chapter_title": "المحاضرة رقم ١٢ حل ملف اسئلة لدكتور لؤي",
+          "order": 38,
+          "folder_id": "1CWVxsTR5wwwS_QFTjJHUHSJ43c4pJUtl",
+          "added_at": "2026-12-23T15:34:55Z"
         }
-      }
+      },
+      "updated": "2026-12-23T15:34:47Z"
     },
     "2293": {
       "id": 2293,
