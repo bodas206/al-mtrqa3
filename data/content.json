@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:34Z",
+  "updated": "2026-12-23T15:34:42Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1066,6 +1066,19 @@
           "order": 34,
           "folder_id": "1oSW14jroDe6HRZD18M6idR-Z7q97X-8M",
           "added_at": "2026-12-23T15:34:34Z"
+        },
+        "937": {
+          "drive_id": "1NlVrPj1QbnJjhHdu9q7Wx3Hu0-MQsLB6",
+          "name": "937-الريكورد.mp3",
+          "size": 29335680,
+          "title": "الريكورد",
+          "kind": "audio",
+          "mime": "audio/mpeg",
+          "chapter": "ch12",
+          "chapter_title": "المحاضرة رقم ١٢ ( حل مسائل علي شبتر ٣ د. لؤي )",
+          "order": 35,
+          "folder_id": "1NV7M8AbP2O_09zhdVBB-24Oms7-RX1fT",
+          "added_at": "2026-12-23T15:34:41Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
