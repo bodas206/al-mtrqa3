@@ -3,10 +3,19 @@
   "state": "running",
   "queued_at": "2026-12-23T15:34:26.725Z",
   "started_at": "2026-12-23T15:34:42Z",
-  "updated_at": "2026-12-23T15:34:42Z",
+  "updated_at": "2026-12-23T15:34:57Z",
   "requested_by": "مصطفى إبراهيم",
-  "added": [],
+  "added": [
+    {
+      "id": "1005",
+      "title": "الفيديو",
+      "kind": "video",
+      "size": 177621212,
+      "drive_id": "1gcq3nm4snKPwb_h4dK_VcnkrlFyO_ELj"
+    }
+  ],
   "failed": [],
   "error": null,
-  "finished_at": null
+  "finished_at": null,
+  "total_files": 41
 }
