@@ -3,7 +3,7 @@
   "state": "running",
   "queued_at": "2026-12-23T15:27:27.676Z",
   "started_at": "2026-12-23T15:30:24Z",
-  "updated_at": "2026-12-23T15:33:12Z",
+  "updated_at": "2026-12-23T15:33:22Z",
   "requested_by": "مصطفى إبراهيم",
   "added": [
     {
@@ -166,6 +166,13 @@
       "kind": "pdf",
       "size": 1788817,
       "drive_id": "1D1E5tOoK-iNSkwV_RciK-Qtaw1leShXM"
+    },
+    {
+      "id": "892",
+      "title": "ريكورد",
+      "kind": "audio",
+      "size": 62019752,
+      "drive_id": "1Mk847s6O99b0qI_x2e4l_cbQokbiHaki"
     }
   ],
   "failed": [],
