@@ -65,6 +65,7 @@ export default async function handler(req, res) {
     const users = data.users;
     // legacy records may still carry a username/name — codes win
     const codeOf = (u) => formatCode(u.code ?? u.username ?? "");
+    const identOf = (u) => normCode(u.code ?? u.username ?? "");
 
     if (action === "users") {
       const list = [...users].sort((a, b2) => String(b2.created || "").localeCompare(String(a.created || "")));
@@ -86,17 +87,17 @@ export default async function handler(req, res) {
       if (raw) {
         if (!validCode(raw)) return json(res, 400, { error: "الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)" });
         code = formatCode(raw);
-        if (users.some((u) => normCode(u.code ?? u.username) === normCode(code))) {
+        if (users.some((u) => identOf(u) === normCode(code))) {
           return json(res, 409, { error: "الكود مستخدم بالفعل" });
         }
       } else if (b.generate === false) {
         return json(res, 400, { error: "اكتب الكود أو اطلب توليده تلقائيًا" });
       } else {
-        code = genCode(new Set(users.map((u) => normCode(u.code ?? u.username))));
+        code = genCode(new Set(users.map((u) => identOf(u))));
       }
       const count = b.count !== undefined ? Math.max(1, Math.min(50, Number(b.count) || 1)) : 1;
       if (count > 1 && !raw) {
-        const taken = new Set(users.map((u) => normCode(u.code ?? u.username)));
+        const taken = new Set(users.map((u) => identOf(u)));
         const created = [];
         for (let i = 0; i < count; i++) {
           const c = genCode(taken);
@@ -134,7 +135,7 @@ export default async function handler(req, res) {
         const raw = clean(b.code);
         if (!validCode(raw)) return json(res, 400, { error: "الكود لازم يكون 12 حرف/رقم (مثال: A7K9-M2QX-4RTB)" });
         const code = formatCode(raw);
-        const dup = users.find((x) => x.id !== id && normCode(x.code ?? x.username) === normCode(code));
+        const dup = users.find((x) => x.id !== id && identOf(x) === normCode(code));
         if (dup) return json(res, 409, { error: "الكود مستخدم بالفعل" });
         u.code = code;
       }

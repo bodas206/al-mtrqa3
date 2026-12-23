@@ -19,13 +19,17 @@ export default async function handler(req, res) {
     if (!code) return json(res, 400, { error: "أدخل كود التفعيل" });
     try {
       const data = await loadUsers();
-      const u = data.users.find((x) => normCode(x.code ?? x.username) === code);
+      const u = data.users.find((x) => {
+        const c = normCode(x.code ?? "");
+        return c && (c === code || normCode(x.username) === code);
+      });
       if (!u) return json(res, 401, { error: "كود التفعيل غير صحيح" });
       if (!u.active) return json(res, 403, { error: "الكود موقوف — تواصل مع الإدارة" });
       u.last_login = new Date().toISOString();
       try { await saveUsers(data); } catch { /* non-fatal */ }
       const token = signToken({ role: "student", sub: u.id }, 30);
-      return json(res, 200, { ok: true, token, user: studentSafe(u) });
+      const safe = { ...studentSafe(u), code: u.code ? String(u.code) : code, username: code };
+      return json(res, 200, { ok: true, token, user: safe });
     } catch (e) {
       return json(res, 500, { error: "تعذّر تسجيل الدخول الآن، حاول مرة أخرى", detail: String(e.message || e).slice(0, 140) });
     }
