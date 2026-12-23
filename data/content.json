@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T15:34:47Z",
+  "updated": "2026-12-23T15:34:53Z",
   "root_folder_id": "1Pi5_GCvuNFrt6JR6qfZw678jMArQyZll",
   "courses": {
     "2296": {
@@ -1092,6 +1092,19 @@
           "order": 36,
           "folder_id": "1NV7M8AbP2O_09zhdVBB-24Oms7-RX1fT",
           "added_at": "2026-12-23T15:34:47Z"
+        },
+        "939": {
+          "drive_id": "1NcxkZLslNXtNGrdLAvtEkv6sgQ-Vcr1R",
+          "name": "939-مذكرة المسائل.pdf",
+          "size": 614379,
+          "title": "مذكرة المسائل",
+          "kind": "pdf",
+          "mime": "application/pdf",
+          "chapter": "ch12",
+          "chapter_title": "المحاضرة رقم ١٢ ( حل مسائل علي شبتر ٣ د. لؤي )",
+          "order": 37,
+          "folder_id": "1NV7M8AbP2O_09zhdVBB-24Oms7-RX1fT",
+          "added_at": "2026-12-23T15:34:53Z"
         }
       },
       "updated": "2026-12-23T15:30:27Z"
