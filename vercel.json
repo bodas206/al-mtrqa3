@@ -2,6 +2,10 @@
   "version": 2,
   "cleanUrls": true,
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)data' ':(exclude).github' ':(exclude)tools' ':(exclude)README.md'",
+  "rewrites": [
+    { "source": "/api/auth/login", "destination": "/api/auth?mobileLogin=1" },
+    { "source": "/api/subjects", "destination": "/api/subjects/index" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

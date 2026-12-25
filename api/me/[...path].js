@@ -1,13 +1,24 @@
-// GET /api/me/progress — the signed-in user's progress, newest first, paginated.
-// PUT /api/me/progress — upsert one entry ({itemId, ...}) or a batch ({items:[...]}).
-// Conflicts resolve to the furthest position; completion is sticky.
+// "Me" routes — one catch-all function.
+//
+//   GET /api/me/progress → the signed-in user's progress, newest first, paginated
+//   PUT /api/me/progress → upsert one entry ({itemId, ...}) or a batch ({items:[...]})
+//
+// Conflicts resolve to the furthest position; completion is sticky (reported,
+// >= 95% watched, or reaching the last PDF page). Admins get their own file.
 import {
-  ok, fail, methodNotAllowed, currentUser, readBody,
+  ok, fail, methodNotAllowed, currentUser,
   readContent, findItem, loadProgress, saveProgress, mergeProgress, progressKeyFor,
-  parsePage, pageInfo, slicePage, cleanText,
+  parsePage, pageInfo, slicePage, cleanText, readBody,
 } from "../_mobile.js";
 
 const MAX_BATCH = 100;
+
+function segments(req) {
+  const p = req.query && req.query.path;
+  if (Array.isArray(p)) return p.map(String).filter(Boolean);
+  if (p === undefined || p === null || p === "") return [];
+  return String(p).split("/").filter(Boolean);
+}
 
 function entryView(e) {
   return {
@@ -25,6 +36,8 @@ function entryView(e) {
 }
 
 export default async function handler(req, res) {
+  const seg = segments(req);
+  if (seg.length !== 1 || seg[0] !== "progress") return fail(res, 404, "NOT_FOUND", "المسار غير موجود");
   const me = await currentUser(req);
   if (!me) return fail(res, 401, "UNAUTHORIZED", "انتهت الجلسة — سجّل الدخول من جديد");
   if (req.method !== "GET" && req.method !== "PUT") return methodNotAllowed(req, res, ["GET", "PUT"]);
@@ -87,7 +100,7 @@ export default async function handler(req, res) {
     }
     await saveProgress(key, data);
     return ok(res, { items: merged });
-  } catch (e) {
+  } catch {
     return fail(res, 502, "UPSTREAM", "تعذّر حفظ التقدم الآن — سيُعاد الإرسال تلقائيًا");
   }
 }
