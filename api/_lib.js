@@ -6,8 +6,59 @@ export const CODE_REPO = (process.env.CODE_REPO || "bodas206/al-mtrqa3").trim();
 export const BRANCH = (process.env.DATA_BRANCH || "main").trim();
 const GH = "https://api.github.com";
 
-export function ghHeaders() {
-  const t = (process.env.GITHUB_TOKEN || "").trim();
+// ------------------------------------------------------------------ tokens ---
+// Token pool: every GitHub credential configured in Vercel is tried in order.
+// GITHUB_TOKEN is the primary; GITHUB_TOKEN_2 / GITHUB_TOKEN_3 / DATA_TOKEN are
+// hot spares. If the primary expires or is revoked, reads seamlessly fall back
+// to the next valid token and, when the primary is the one failing, writes are
+// steered to a working token. A rejected token is quarantined for a short while
+// so a dead primary does not add latency to every request.
+const TOKEN_VARS = ["GITHUB_TOKEN", "GITHUB_TOKEN_2", "GITHUB_TOKEN_3", "DATA_TOKEN"];
+const TOKEN_COOLDOWN_MS = 5 * 60 * 1000;
+const _tokenState = new Map(); // token -> { badUntil: number }
+
+function configuredTokens() {
+  const out = [];
+  for (const name of TOKEN_VARS) {
+    const t = (process.env[name] || "").trim();
+    if (t && !out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
+export function hasGithubToken() {
+  return configuredTokens().length > 0;
+}
+
+export function tokenPoolStatus() {
+  const now = Date.now();
+  return configuredTokens().map((t) => ({
+    hint: t.slice(0, 4) + "…" + t.slice(-4),
+    cooling: (_tokenState.get(t)?.badUntil || 0) > now,
+  }));
+}
+
+function isCooling(token) {
+  const s = _tokenState.get(token);
+  return !!s && s.badUntil > Date.now();
+}
+
+function markBad(token) {
+  _tokenState.set(token, { badUntil: Date.now() + TOKEN_COOLDOWN_MS });
+}
+
+function markGood(token) {
+  _tokenState.delete(token);
+}
+
+/** Tokens available right now, non-cooling first, insertion order preserved. */
+function orderedTokens() {
+  const all = configuredTokens();
+  return [...all.filter((t) => !isCooling(t)), ...all.filter(isCooling)];
+}
+
+export function ghHeaders(token) {
+  const t = (token !== undefined ? String(token) : orderedTokens()[0] || "").trim();
   return {
     Authorization: `Bearer ${t}`,
     Accept: "application/vnd.github+json",
@@ -17,41 +68,68 @@ export function ghHeaders() {
   };
 }
 
+const AUTH_FAIL_STATUSES = new Set([401, 403]);
+
 export async function ghGetFile(path) {
-  const r = await fetch(`${GH}/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`, {
-    headers: ghHeaders(),
-    cache: "no-store",
-  });
-  if (r.status === 404) return null;
-  if (!r.ok) throw new Error(`github get ${path}: HTTP ${r.status}`);
-  const j = await r.json();
-  const content = Buffer.from(j.content || "", "base64").toString("utf8");
-  return { content, sha: j.sha };
+  const tokens = orderedTokens();
+  if (tokens.length === 0) throw new Error("github get: no GITHUB_TOKEN configured");
+  let lastStatus = 0;
+  for (const token of tokens) {
+    const r = await fetch(`${GH}/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`, {
+      headers: ghHeaders(token),
+      cache: "no-store",
+    });
+    if (r.status === 404) { markGood(token); return null; }
+    if (r.ok) {
+      markGood(token);
+      const j = await r.json();
+      const content = Buffer.from(j.content || "", "base64").toString("utf8");
+      return { content, sha: j.sha };
+    }
+    lastStatus = r.status;
+    if (!AUTH_FAIL_STATUSES.has(r.status)) {
+      throw new Error(`github get ${path}: HTTP ${r.status}`);
+    }
+    markBad(token);
+  }
+  throw new Error(`github get ${path}: HTTP ${lastStatus} (all tokens rejected)`);
 }
 
 export async function ghPutFile(path, text, message) {
+  const tokens = orderedTokens();
+  if (tokens.length === 0) throw new Error("github put: no GITHUB_TOKEN configured");
   let lastErr = null;
-  for (let i = 0; i < 5; i++) {
-    const cur = await ghGetFile(path);
-    const body = {
-      message,
-      content: Buffer.from(text, "utf8").toString("base64"),
-      branch: BRANCH,
-    };
-    if (cur && cur.sha) body.sha = cur.sha;
-    const r = await fetch(`${GH}/repos/${REPO}/contents/${path}`, {
-      method: "PUT",
-      headers: ghHeaders(),
-      body: JSON.stringify(body),
-      cache: "no-store",
-    });
-    if (r.ok) return (await r.json()).content?.sha || "";
-    const detail = (await r.text()).slice(0, 200);
-    lastErr = new Error(`github put ${path}: HTTP ${r.status} ${detail}`);
-    if (r.status !== 409 && r.status !== 422) break;
-    await new Promise((res) => setTimeout(res, 350 * (i + 1)));
+  for (const token of tokens) {
+    if (isCooling(token)) continue;
+    for (let i = 0; i < 5; i++) {
+      const cur = await ghGetFile(path);
+      const body = {
+        message,
+        content: Buffer.from(text, "utf8").toString("base64"),
+        branch: BRANCH,
+      };
+      if (cur && cur.sha) body.sha = cur.sha;
+      const r = await fetch(`${GH}/repos/${REPO}/contents/${path}`, {
+        method: "PUT",
+        headers: ghHeaders(token),
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+      if (r.ok) {
+        markGood(token);
+        return (await r.json()).content?.sha || "";
+      }
+      const detail = (await r.text()).slice(0, 200);
+      lastErr = new Error(`github put ${path}: HTTP ${r.status} ${detail}`);
+      if (AUTH_FAIL_STATUSES.has(r.status)) {
+        markBad(token);
+        break; // try next token
+      }
+      if (r.status !== 409 && r.status !== 422) break;
+      await new Promise((res) => setTimeout(res, 350 * (i + 1)));
+    }
   }
-  throw lastErr;
+  throw lastErr || new Error(`github put ${path}: all tokens rejected`);
 }
 
 export function json(res, status, obj) {
