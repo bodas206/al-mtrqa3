@@ -8,17 +8,11 @@
 import {
   ok, fail, methodNotAllowed, currentUser,
   readContent, findItem, loadProgress, saveProgress, mergeProgress, progressKeyFor,
-  parsePage, pageInfo, slicePage, cleanText, readBody,
+  parsePage, pageInfo, slicePage, cleanText, readBody, routeSegments,
 } from "../_mobile.js";
 
 const MAX_BATCH = 100;
-
-function segments(req) {
-  const p = req.query && req.query.path;
-  if (Array.isArray(p)) return p.map(String).filter(Boolean);
-  if (p === undefined || p === null || p === "") return [];
-  return String(p).split("/").filter(Boolean);
-}
+const segments = (req) => routeSegments(req, "api/me");
 
 function entryView(e) {
   return {

@@ -8,17 +8,11 @@
 import {
   ok, fail, methodNotAllowed, currentUser,
   readContent, readOverlay, saveOverlay, findItem, mapItem, signTicket, originOf,
-  cleanText, readBody, invalidate,
+  cleanText, readBody, invalidate, routeSegments,
 } from "../_mobile.js";
 
 const TICKET_TTL_SECONDS = 6 * 3600;
-
-function segments(req) {
-  const p = req.query && req.query.path;
-  if (Array.isArray(p)) return p.map(String).filter(Boolean);
-  if (p === undefined || p === null || p === "") return [];
-  return String(p).split("/").filter(Boolean);
-}
+const segments = (req) => routeSegments(req, "api/items");
 
 export default async function handler(req, res) {
   const seg = segments(req);

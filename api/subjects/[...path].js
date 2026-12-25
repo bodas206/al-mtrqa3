@@ -11,20 +11,10 @@ import {
   ok, fail, methodNotAllowed, currentUser,
   readContent, readSubjectsFile, readOverlay, saveOverlay,
   buildSubjects, buildSubjectDetail, chapterIdsOf, cleanText,
-  parsePage, pageInfo, slicePage, readBody, invalidate,
+  parsePage, pageInfo, slicePage, readBody, invalidate, routeSegments,
 } from "../_mobile.js";
 
-function segments(req) {
-  const p = req.query && req.query.path;
-  let list;
-  if (Array.isArray(p)) list = p;
-  else if (p === undefined || p === null || p === "") list = [];
-  else list = String(p).split("/");
-  list = list.map((s) => String(s)).filter(Boolean);
-  // `/api/subjects` is rewritten to `/api/subjects/index`
-  if (list.length === 1 && list[0] === "index") return [];
-  return list;
-}
+const segments = (req) => routeSegments(req, "api/subjects");
 
 const unauthorized = (res) => fail(res, 401, "UNAUTHORIZED", "انتهت الجلسة — سجّل الدخول من جديد");
 

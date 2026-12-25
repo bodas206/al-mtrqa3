@@ -417,4 +417,34 @@ export function cleanText(v, max = 200) {
   return String(v ?? "").trim().slice(0, max);
 }
 
+/**
+ * Path segments for catch-all routes like `api/subjects/[...path].js`.
+ * Prefers the platform-provided `req.query.path` param and falls back to
+ * parsing `req.url` — Vercel's Node runtime does not always populate catch-all
+ * params, so the URL is the dependable source.
+ */
+export function routeSegments(req, base) {
+  const fromParam = req && req.query && req.query.path;
+  if (fromParam !== undefined && fromParam !== null && fromParam !== "") {
+    const arr = Array.isArray(fromParam) ? fromParam : String(fromParam).split("/");
+    return arr.map(String).filter(Boolean).map(safeDecode);
+  }
+  const raw = String((req && req.url) || "").split("?")[0].split("#")[0];
+  const group = String(base || "").replace(/^\/+|\/+$/g, "").split("/").pop();
+  const marker = `/${String(base || "").replace(/^\/+|\/+$/g, "")}/`;
+  if (group && raw.includes(marker)) {
+    return raw.slice(raw.indexOf(marker) + marker.length).split("/").filter(Boolean).map(safeDecode);
+  }
+  if (group && (raw === `/${group}` || raw.endsWith(`/${group}`) || raw.endsWith(`/api/${group}`))) return [];
+  // req.url relative to the function's mount point (e.g. "/2296")
+  const parts = raw.replace(/^\/+/, "").split("/").filter(Boolean);
+  if (parts[0] === "api") parts.shift();
+  if (group && parts[0] === group) parts.shift();
+  return parts.map(safeDecode);
+}
+
+function safeDecode(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
 // Request bodies are read by _lib.readBody; re-exported above as readBody.
