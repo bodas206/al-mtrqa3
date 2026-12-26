@@ -1144,7 +1144,12 @@
               "duration": "",
               "order": 0,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/db0f553477f93d81d82b0b2358243624.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/db0f553477f93d81d82b0b2358243624.pdf",
+              "drive_id": "17msb1sxyDXTs2FfVQ5wQhjVLOyGnhnpH",
+              "drive_folder_id": "1-NLn9UqP__3tkopZhzQqM9w9w2HQd6C7",
+              "drive_name": "6514-Chapter One Lecture One PDF.pdf",
+              "size": 662577,
+              "added_at": "2026-12-26T16:53:01Z"
             }
           ]
         },
@@ -1159,7 +1164,12 @@
               "duration": "",
               "order": 0,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a84efe62beabccf8cc9c15e4d338b70f.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a84efe62beabccf8cc9c15e4d338b70f.pdf",
+              "drive_id": "1yyXdUb6wcjlEQFHZTUu8hCUM8igMGzKg",
+              "drive_folder_id": "19gDHTiGyfHqn51FGI4PdHZIurvbHs-Gw",
+              "drive_name": "5773-Chapter One Introduction.pdf",
+              "size": 1904220,
+              "added_at": "2026-12-26T16:53:08Z"
             },
             {
               "id": "5790",
@@ -1167,7 +1177,12 @@
               "duration": "",
               "order": 1,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/894ab1ed88ae527428456128012902ca.mp4"
+              "video": "https://lms915c22.b-cdn.net/894ab1ed88ae527428456128012902ca.mp4",
+              "drive_id": "1aOqTc-IQdm2FVHJoNQuzkbjBbHMBL1WJ",
+              "drive_folder_id": "19gDHTiGyfHqn51FGI4PdHZIurvbHs-Gw",
+              "drive_name": "5790-Chapter One Lecture Two.mp4",
+              "size": 145899976,
+              "added_at": "2026-12-26T16:53:18Z"
             },
             {
               "id": "5789",
@@ -1175,7 +1190,12 @@
               "duration": "",
               "order": 2,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/bb8f6d174db6514d525765df08d9f366.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/bb8f6d174db6514d525765df08d9f366.pdf",
+              "drive_id": "16w2o7pRakxLiWzZDKXKEc_3kTr_PwFwo",
+              "drive_folder_id": "19gDHTiGyfHqn51FGI4PdHZIurvbHs-Gw",
+              "drive_name": "5789-Chapter One Lecture Two Explanation.pdf",
+              "size": 4913027,
+              "added_at": "2026-12-26T16:53:24Z"
             },
             {
               "id": "5775",
@@ -1183,7 +1203,12 @@
               "duration": "",
               "order": 3,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/9b24c68c132bd2d9ced33b0f574fc989.mp4"
+              "video": "https://lms915c22.b-cdn.net/9b24c68c132bd2d9ced33b0f574fc989.mp4",
+              "drive_id": "1jBky4o4okyivXM3oOA_c7M0QxiXKmbUJ",
+              "drive_folder_id": "19gDHTiGyfHqn51FGI4PdHZIurvbHs-Gw",
+              "drive_name": "5775-Chapter One Lecture One.mp4",
+              "size": 84540679,
+              "added_at": "2026-12-26T16:53:32Z"
             },
             {
               "id": "5774",
@@ -1191,7 +1216,12 @@
               "duration": "",
               "order": 4,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/68cdfa6142e607ea0b3a6f25e6256d61.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/68cdfa6142e607ea0b3a6f25e6256d61.pdf",
+              "drive_id": "1GcLT1LC3eU6h57AEEo7YDLwzPyMKEI00",
+              "drive_folder_id": "19gDHTiGyfHqn51FGI4PdHZIurvbHs-Gw",
+              "drive_name": "5774-Chapter One Lecture 1 Explanation.pdf",
+              "size": 1024795,
+              "added_at": "2026-12-26T16:53:38Z"
             }
           ]
         },
@@ -1206,7 +1236,12 @@
               "duration": "",
               "order": 0,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/d932e74586db001ee064f837d36eb7b9.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/d932e74586db001ee064f837d36eb7b9.pdf",
+              "drive_id": "1RFfER3E9kzJbjWzIZEPE0jYCKcgKRuoa",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "6058-chapter 3 Lect 3 Explanation.pdf",
+              "size": 3332997,
+              "added_at": "2026-12-26T16:53:44Z"
             },
             {
               "id": "6059",
@@ -1214,7 +1249,12 @@
               "duration": "",
               "order": 1,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/5475519939a4b3536aa24bb055262315.mp4"
+              "video": "https://lms915c22.b-cdn.net/5475519939a4b3536aa24bb055262315.mp4",
+              "drive_id": "1f_YbVb0tvgiwnY4ge_qSxfCNKmGTyH14",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "6059-Chapter 3 Lecture 3.mp4",
+              "size": 170637038,
+              "added_at": "2026-12-26T16:53:53Z"
             },
             {
               "id": "5958",
@@ -1222,7 +1262,12 @@
               "duration": "",
               "order": 2,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/1aa04ca4b9373259d55881d63fee5dbc.mp4"
+              "video": "https://lms915c22.b-cdn.net/1aa04ca4b9373259d55881d63fee5dbc.mp4",
+              "drive_id": "1QL2sQhsyuy_AV5ypg0wac5y91cUvOzNq",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "5958-Ch 3 Lecture 2 Financial Statement Analysis.mp4",
+              "size": 136086436,
+              "added_at": "2026-12-26T16:54:01Z"
             },
             {
               "id": "5957",
@@ -1230,7 +1275,12 @@
               "duration": "",
               "order": 3,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/cb2361d8d697ff50aaa3199b1f9f4168.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/cb2361d8d697ff50aaa3199b1f9f4168.pdf",
+              "drive_id": "1lTvi3CzMSluW8LjOUpG7WMcenvtps69g",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "5957-Ch 3 Lecture 2 Explanation.pdf",
+              "size": 4337562,
+              "added_at": "2026-12-26T16:54:07Z"
             },
             {
               "id": "5897",
@@ -1238,7 +1288,12 @@
               "duration": "",
               "order": 4,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/6bfe563c0c8bb1d143148efc9a0bdd5d.mp4"
+              "video": "https://lms915c22.b-cdn.net/6bfe563c0c8bb1d143148efc9a0bdd5d.mp4",
+              "drive_id": "1R-Rd9fssuF88tU3XkxNzbgIH6h65-AXI",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "5897-Chapter 3 Lecture 1.mp4",
+              "size": 150169469,
+              "added_at": "2026-12-26T16:54:16Z"
             },
             {
               "id": "5896",
@@ -1246,7 +1301,12 @@
               "duration": "",
               "order": 5,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/e31cef85b5b69479e125580e0ee36312.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/e31cef85b5b69479e125580e0ee36312.pdf",
+              "drive_id": "12wnt6xtUBKym5VsGBqXCUtxyIpLrwz1T",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "5896-Chapter 3 Lecture 1 Explanation.pdf",
+              "size": 4094148,
+              "added_at": "2026-12-26T16:54:23Z"
             },
             {
               "id": "5895",
@@ -1254,7 +1314,12 @@
               "duration": "",
               "order": 6,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a2755095049b4803b063b5a5e58c2aed.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a2755095049b4803b063b5a5e58c2aed.pdf",
+              "drive_id": "1IaYX7dB2J0i4dzbo97-aaR3MVAOrkUzh",
+              "drive_folder_id": "1SXg-6vvxjhxN_z9kvd6MU0V23fth5yke",
+              "drive_name": "5895-chapter 3 Financial Statement analysis PDF.pdf",
+              "size": 1129816,
+              "added_at": "2026-12-26T16:54:30Z"
             }
           ]
         },
@@ -1269,7 +1334,12 @@
               "duration": "",
               "order": 0,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/afdc0a3ab755fe4ae5fd9703491e136d.mp4"
+              "video": "https://lms915c22.b-cdn.net/afdc0a3ab755fe4ae5fd9703491e136d.mp4",
+              "drive_id": "1MrwQ0m4MGaL8qG41IvX2YISJnqQ1t-7n",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6420-Chapter 4 Lecture 3.mp4",
+              "size": 220619885,
+              "added_at": "2026-12-26T16:54:43Z"
             },
             {
               "id": "6419",
@@ -1277,7 +1347,12 @@
               "duration": "",
               "order": 1,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/c7fc0564083e1681945472c309e49537.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/c7fc0564083e1681945472c309e49537.pdf",
+              "drive_id": "1kCmW4WB0R3SvDxGdAmJF9Vm00VHSZMnG",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6419-Ch 4 Lecture 3 Explanation.pdf",
+              "size": 2967436,
+              "added_at": "2026-12-26T16:54:49Z"
             },
             {
               "id": "6384",
@@ -1285,7 +1360,12 @@
               "duration": "",
               "order": 2,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/920d167248c484b1611c81b29837f231.mp4"
+              "video": "https://lms915c22.b-cdn.net/920d167248c484b1611c81b29837f231.mp4",
+              "drive_id": "1JYhUS5zF1STrgEsVxRnLFA86mvJ_OjCe",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6384-Ch 4 Lecture 2 Cash budget.mp4",
+              "size": 323476219,
+              "added_at": "2026-12-26T16:55:08Z"
             },
             {
               "id": "6383",
@@ -1293,7 +1373,12 @@
               "duration": "",
               "order": 3,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/2b2a1bcc6efc74c7ea81a179ae9e365d.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/2b2a1bcc6efc74c7ea81a179ae9e365d.pdf",
+              "drive_id": "1Yuv8Do4EyWbTAzw4ssio4P4rwB2lnxLw",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6383-Chapter 4 Lecture 2 Explanation.pdf",
+              "size": 4398636,
+              "added_at": "2026-12-26T16:55:14Z"
             },
             {
               "id": "6352",
@@ -1301,7 +1386,12 @@
               "duration": "",
               "order": 4,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/105adeca7732d92f0f5c8c95cc32ffb0.mp4"
+              "video": "https://lms915c22.b-cdn.net/105adeca7732d92f0f5c8c95cc32ffb0.mp4",
+              "drive_id": "1t638CmEW6XF3TK5wD1G7ZT3OiPxRpF7j",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6352-Chapter 4 Lecture 1.mp4",
+              "size": 165936581,
+              "added_at": "2026-12-26T16:55:25Z"
             },
             {
               "id": "6351",
@@ -1309,7 +1399,12 @@
               "duration": "",
               "order": 5,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/f443086b3f3c46c269ae374060e518d8.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/f443086b3f3c46c269ae374060e518d8.pdf",
+              "drive_id": "1c6L7XM2XHoVjYjqsDGjTvTG2fY8nDAiN",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6351-Ch 4 Lecture 1 Explanation.pdf",
+              "size": 4208641,
+              "added_at": "2026-12-26T16:55:30Z"
             },
             {
               "id": "6350",
@@ -1317,7 +1412,12 @@
               "duration": "",
               "order": 6,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/e4ab6b96784eb5d3891f17a5b0b1f404.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/e4ab6b96784eb5d3891f17a5b0b1f404.pdf",
+              "drive_id": "1k1RejPJPN1kAAkJDN03t3lxvWYtF6PzQ",
+              "drive_folder_id": "19qK9KLKXw2UlbJw-jfiVvp9170aGdKMd",
+              "drive_name": "6350-Chapter Four Cashflow &amp; Financial Planning.pdf",
+              "size": 1737444,
+              "added_at": "2026-12-26T16:55:35Z"
             }
           ]
         }
