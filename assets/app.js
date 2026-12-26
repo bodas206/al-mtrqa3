@@ -142,7 +142,7 @@
   }
 
   function driveView(id) { return `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`; }
-  function streamLink(id) { return `/api/stream?id=${encodeURIComponent(id)}&t=${encodeURIComponent(state.token)}`; }
+  function drivePreview(id) { return `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`; }
 
   function subjectData(id) {
     const meta = SUBJ_BY_ID[id] || { id, ar: 'مادة', base: '', mode: 'online', icon: 'cost', teacher: '' };
@@ -580,18 +580,9 @@
   }
 
   /* ----------------------------------------------------------- viewer -- */
-  async function loadPdfIntoViewer(id, key) {
-    const res = await fetch(streamLink(id));
-    if (!res.ok) throw new Error('fetch failed');
-    const buf = await res.arrayBuffer();
-    if (!state.viewerOpen || state.viewerKey !== key) return;
-    const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }));
-    if (!state.viewerOpen || state.viewerKey !== key) { URL.revokeObjectURL(url); return; }
-    state.docUrl = url;
-    const body = $('#viewer-body');
-    if (body) body.innerHTML = `<iframe class="pdf-frame" src="${url}" title="PDF"></iframe>`;
-  }
-
+  // Every media kind is embedded straight from Google Drive's preview player,
+  // so the bytes never pass through a Vercel Function (Fast Origin Transfer
+  // quota stays ~0 and the link cannot be soft-blocked by media traffic).
   function openViewer(cid, fid) {
     const course = (state.content && state.content.courses && state.content.courses[cid]) || {};
     const f = (course.files || {})[fid];
@@ -628,48 +619,21 @@
         }
       });
     } else if (kind === 'audio') {
-      body.classList.add('audio-mode');
+      body.classList.add('drive-mode');
       body.innerHTML = `
-        <div class="audio-shell">
-          <div class="audio-art">${KIND_ICONS.audio}</div>
-          <div class="audio-info">
-            <strong>${esc(title)}</strong>
-            <small>${esc(fmtSize(f.size) || 'تسجيل صوتي')}</small>
-          </div>
-          <audio id="viewer-audio" controls preload="metadata" src="${esc(streamLink(id))}"></audio>
-          <a class="audio-fallback" id="viewer-audio-fb" href="${esc(driveView(id))}" target="_blank" rel="noopener">لو مش شغال — افتح الريكورد في Google Drive</a>
-        </div>`;
-      const au = $('#viewer-audio');
-      if (au) au.addEventListener('error', () => { const fb = $('#viewer-audio-fb'); if (fb) fb.classList.add('show'); });
+        <iframe src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>
+        <div class="video-fallback"><span>لو المشغل مش شغال —</span><a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتح الريكورد في Google Drive</a></div>`;
     } else if (kind === 'video') {
-      body.classList.add('video-mode');
+      body.classList.add('drive-mode');
       body.innerHTML = `
-        <video id="viewer-video" controls playsinline preload="metadata"
-               poster="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1280"
-               src="${esc(streamLink(id))}"></video>
-        <div class="video-fallback hidden" id="viewer-video-fb">
-          <span>تعذّر تشغيل الفيديو هنا.</span>
-          <a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتحه في Google Drive</a>
-        </div>`;
-      const vd = $('#viewer-video');
-      if (vd) {
-        let tried = false;
-        vd.addEventListener('error', () => {
-          if (tried || state.viewerKey !== viewerKey) return;
-          tried = true;
-          body.classList.remove('video-mode');
-          body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe><div class="video-fallback"><span>لو المشغل مش شغال —</span><a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتح الفيديو في Google Drive</a></div>`;
-        });
-      }
+        <iframe src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>
+        <div class="video-fallback"><span>لو المشغل مش شغال —</span><a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتح الفيديو في Google Drive</a></div>`;
     } else if (kind === 'pdf') {
       body.classList.add('doc-mode');
-      body.innerHTML = `<div class="viewer-loading" id="viewer-doc-msg">جاري تحميل الملف…</div>`;
-      loadPdfIntoViewer(id, viewerKey).catch(() => {
-        if (state.viewerKey !== viewerKey) return;
-        body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" title="${esc(title)}"></iframe>`;
-      });
+      body.innerHTML = `<iframe class="pdf-frame" src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
     } else if (kind === 'file') {
-      body.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(id)}/preview" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
+      body.classList.add('doc-mode');
+      body.innerHTML = `<iframe class="pdf-frame" src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
     } else {
       body.innerHTML = `<div class="viewer-loading">افتح الملف من Google Drive</div>`;
     }

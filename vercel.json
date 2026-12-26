@@ -3,7 +3,8 @@
   "cleanUrls": true,
   "ignoreCommand": "exit 1",
   "rewrites": [
-    { "source": "/api/auth/login", "destination": "/api/auth?mobileLogin=1" }
+    { "source": "/api/auth/login", "destination": "/api/auth?mobileLogin=1" },
+    { "source": "/api/health", "destination": "/api/me/health" }
   ],
   "headers": [
     {

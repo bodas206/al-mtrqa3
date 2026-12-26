@@ -43,8 +43,32 @@ function isCooling(token) {
   return !!s && s.badUntil > Date.now();
 }
 
-function markBad(token) {
-  _tokenState.set(token, { badUntil: Date.now() + TOKEN_COOLDOWN_MS });
+function markBad(token, cooldownMs = TOKEN_COOLDOWN_MS) {
+  _tokenState.set(token, { badUntil: Date.now() + cooldownMs });
+}
+
+// A failed GitHub response that is about rate limiting (primary or secondary)
+// states exactly how long the token is unusable. Rotating straight to the next
+// token keeps reads/writes alive instead of parking the token for 5 minutes.
+function rateLimitCooldownMs(r) {
+  const remaining = r.headers.get("x-ratelimit-remaining");
+  const reset = Number(r.headers.get("x-ratelimit-reset"));
+  const retryAfter = Number(r.headers.get("retry-after"));
+  if (r.status !== 429 && !(r.status === 403 && (remaining === "0" || retryAfter > 0))) return 0;
+  let ms = 0;
+  if (retryAfter > 0) ms = retryAfter * 1000;
+  else if (remaining === "0" && Number.isFinite(reset) && reset > 0) ms = reset * 1000 - Date.now();
+  if (!(ms > 0)) return 0;
+  return Math.min(ms + 3000, 60 * 60 * 1000);
+}
+
+export function tokenPoolSummary() {
+  const now = Date.now();
+  const all = configuredTokens();
+  return {
+    configured: all.length,
+    cooling: all.filter((t) => (_tokenState.get(t)?.badUntil || 0) > now).length,
+  };
 }
 
 function markGood(token) {
@@ -87,6 +111,11 @@ export async function ghGetFile(path) {
       return { content, sha: j.sha };
     }
     lastStatus = r.status;
+    const wait = rateLimitCooldownMs(r);
+    if (wait > 0 || r.status === 429) {
+      markBad(token, wait || undefined);
+      continue;
+    }
     if (!AUTH_FAIL_STATUSES.has(r.status)) {
       throw new Error(`github get ${path}: HTTP ${r.status}`);
     }
@@ -96,11 +125,14 @@ export async function ghGetFile(path) {
 }
 
 export async function ghPutFile(path, text, message) {
-  const tokens = orderedTokens();
-  if (tokens.length === 0) throw new Error("github put: no GITHUB_TOKEN configured");
+  const all = orderedTokens();
+  if (all.length === 0) throw new Error("github put: no GITHUB_TOKEN configured");
+  // Prefer tokens that are not cooling down; when every token is cooling, try
+  // them anyway instead of failing the write outright.
+  const fresh = all.filter((t) => !isCooling(t));
+  const tokens = fresh.length ? fresh : all;
   let lastErr = null;
   for (const token of tokens) {
-    if (isCooling(token)) continue;
     for (let i = 0; i < 5; i++) {
       const cur = await ghGetFile(path);
       const body = {
@@ -121,6 +153,11 @@ export async function ghPutFile(path, text, message) {
       }
       const detail = (await r.text()).slice(0, 200);
       lastErr = new Error(`github put ${path}: HTTP ${r.status} ${detail}`);
+      const wait = rateLimitCooldownMs(r);
+      if (wait > 0 || r.status === 429) {
+        markBad(token, wait || undefined);
+        break; // try next token
+      }
       if (AUTH_FAIL_STATUSES.has(r.status)) {
         markBad(token);
         break; // try next token
@@ -205,13 +242,26 @@ function normalize(data) {
   return changed;
 }
 
+// Every authenticated request resolves the caller against users.json; a short
+// per-instance cache keeps that off GitHub's 5,000 req/h limit without making
+// admin edits feel stale.
+let _usersCache = { at: 0, data: null };
+const USERS_CACHE_MS = 15 * 1000;
+
 export async function loadUsers() {
+  const now = Date.now();
+  if (_usersCache.data && now - _usersCache.at < USERS_CACHE_MS) return _usersCache.data;
   const f = await ghGetFile(USERS_PATH);
-  if (!f) return { updated: null, users: [] };
+  if (!f) {
+    const empty = { updated: null, users: [] };
+    _usersCache = { at: Date.now(), data: empty };
+    return empty;
+  }
   try {
     const d = JSON.parse(f.content);
     if (!Array.isArray(d.users)) d.users = [];
     normalize(d);
+    _usersCache = { at: Date.now(), data: d };
     return d;
   } catch {
     return { updated: null, users: [] };
@@ -221,6 +271,7 @@ export async function loadUsers() {
 export async function saveUsers(data) {
   data.updated = new Date().toISOString();
   await ghPutFile(USERS_PATH, JSON.stringify(data, null, 2) + "\n", "users: update [skip ci]");
+  _usersCache = { at: Date.now(), data };
 }
 
 export function studentSafe(u) {

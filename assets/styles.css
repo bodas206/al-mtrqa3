@@ -1277,6 +1277,13 @@ img, svg { display: block; }
 }
 .video-fallback.hidden { display: none; }
 .video-fallback a { color: #ffffff; }
+.viewer-body.drive-mode {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: #101114;
+}
+.viewer-body.drive-mode iframe { width: 100%; height: 72vh; border: 0; display: block; background: #000; }
 .audio-shell {
   width: min(560px, 100%);
   display: flex;

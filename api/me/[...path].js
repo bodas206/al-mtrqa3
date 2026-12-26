@@ -2,6 +2,7 @@
 //
 //   GET /api/me/progress → the signed-in user's progress, newest first, paginated
 //   PUT /api/me/progress → upsert one entry ({itemId, ...}) or a batch ({items:[...]})
+//   GET /api/me/health   → liveness probe (also reachable as /api/health)
 //
 // Conflicts resolve to the furthest position; completion is sticky (reported,
 // >= 95% watched, or reaching the last PDF page). Admins get their own file.
@@ -10,6 +11,7 @@ import {
   readContent, findItem, loadProgress, saveProgress, mergeProgress, progressKeyFor,
   parsePage, pageInfo, slicePage, cleanText, readBody, routeSegments,
 } from "../_mobile.js";
+import { tokenPoolSummary } from "../_lib.js";
 
 const MAX_BATCH = 100;
 const segments = (req) => routeSegments(req, "api/me");
@@ -31,6 +33,18 @@ function entryView(e) {
 
 export default async function handler(req, res) {
   const seg = segments(req);
+  if (seg.length === 1 && seg[0] === "health") {
+    if (req.method !== "GET" && req.method !== "HEAD") return methodNotAllowed(req, res, ["GET", "HEAD"]);
+    const gh = tokenPoolSummary();
+    const healthy = gh.configured > 0 && gh.cooling < gh.configured && !!String(process.env.AUTH_SECRET || "").trim();
+    return ok(res, {
+      status: healthy ? "ok" : "degraded",
+      time: new Date().toISOString(),
+      githubTokens: gh.configured,
+      githubTokensCooling: gh.cooling,
+      authSecret: !!String(process.env.AUTH_SECRET || "").trim(),
+    });
+  }
   if (seg.length !== 1 || seg[0] !== "progress") return fail(res, 404, "NOT_FOUND", "المسار غير موجود");
   const me = await currentUser(req);
   if (!me) return fail(res, 401, "UNAUTHORIZED", "انتهت الجلسة — سجّل الدخول من جديد");
