@@ -5045,7 +5045,12 @@
               "duration": "26 Min",
               "order": 0,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/79e12c008543e9a8c521af8e9ed2e74d.mp4"
+              "video": "https://lms915c22.b-cdn.net/79e12c008543e9a8c521af8e9ed2e74d.mp4",
+              "drive_id": "19bQwThDeSJXbBkjwR5V1Ol0Cdn_F8xU6",
+              "drive_folder_id": "19SRyVuhgZaQssXkq3OdoR2lINQp9cc7Q",
+              "drive_name": "6114-chapter 1 Dr Ali.mp4",
+              "size": 85798175,
+              "added_at": "2026-12-26T16:58:51Z"
             },
             {
               "id": "6115",
@@ -5053,7 +5058,12 @@
               "duration": "",
               "order": 1,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a375ac97d2150b2020f343110998ffa1.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/a375ac97d2150b2020f343110998ffa1.pdf",
+              "drive_id": "18NwPA6cVF5D25rYzE8oCVX1F6K5EdmWc",
+              "drive_folder_id": "19SRyVuhgZaQssXkq3OdoR2lINQp9cc7Q",
+              "drive_name": "6115-chapter 1 papers Dr Ali.pdf",
+              "size": 448811,
+              "added_at": "2026-12-26T16:58:55Z"
             }
           ]
         },
@@ -5068,7 +5078,12 @@
               "duration": "",
               "order": 0,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/2af5d048aec5954023fd2a794beb3915.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/2af5d048aec5954023fd2a794beb3915.pdf",
+              "drive_id": "1kw9ELCOLNR1bRBSgXA0iIXzVcpqUQo_f",
+              "drive_folder_id": "1X7BcgpkGVYAQCiJ78yT4Nt2G6NoP46lj",
+              "drive_name": "6201-lecture 1.pdf",
+              "size": 291832,
+              "added_at": "2026-12-26T16:59:00Z"
             },
             {
               "id": "6202",
@@ -5076,7 +5091,12 @@
               "duration": "",
               "order": 1,
               "type": "pdf",
-              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/5aa2d20a4837862fc57649df0528117e.pdf"
+              "pdf": "https://www.mylectureonline.com/uploads/lesson_files/5aa2d20a4837862fc57649df0528117e.pdf",
+              "drive_id": "1au3Nr2DHim19RrHuPDn-awHImAIAKGhA",
+              "drive_folder_id": "1X7BcgpkGVYAQCiJ78yT4Nt2G6NoP46lj",
+              "drive_name": "6202-lecture 2.pdf",
+              "size": 342754,
+              "added_at": "2026-12-26T16:59:05Z"
             },
             {
               "id": "6203",
@@ -5084,7 +5104,12 @@
               "duration": "28 Min",
               "order": 2,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/6e6c017a210e4824ae9bbb4eec4c5c18.mp4"
+              "video": "https://lms915c22.b-cdn.net/6e6c017a210e4824ae9bbb4eec4c5c18.mp4",
+              "drive_id": "1uFMT0IpPbsgQn0nhPywSfIKHsG0vIRur",
+              "drive_folder_id": "1X7BcgpkGVYAQCiJ78yT4Nt2G6NoP46lj",
+              "drive_name": "6203-lecture 2 Dr Hend.mp4",
+              "size": 79758960,
+              "added_at": "2026-12-26T16:59:14Z"
             },
             {
               "id": "6204",
@@ -5092,7 +5117,12 @@
               "duration": "21 Min",
               "order": 3,
               "type": "video",
-              "video": "https://lms915c22.b-cdn.net/500204d4b79b3d2ecdbdf1f71e974fa6.mp4"
+              "video": "https://lms915c22.b-cdn.net/500204d4b79b3d2ecdbdf1f71e974fa6.mp4",
+              "drive_id": "18VIRRznmaZiHdUKYQFYwvu7sy8Rwfa4Y",
+              "drive_folder_id": "1X7BcgpkGVYAQCiJ78yT4Nt2G6NoP46lj",
+              "drive_name": "6204-lecture 1 Dr Hend.mp4",
+              "size": 73327648,
+              "added_at": "2026-12-26T16:59:22Z"
             }
           ]
         }
