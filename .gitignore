@@ -1,6 +1,8 @@
-﻿*.log
+*.log
 .DS_Store
 __pycache__/
-data/
+.venv/
+.local-test/
+data/*
+!data/mlo.json
 tools/seed_drive_local.py
-

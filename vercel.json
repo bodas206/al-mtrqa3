@@ -1,7 +1,7 @@
 {
   "version": 2,
   "cleanUrls": true,
-  "ignoreCommand": "exit 1",
+  "ignoreCommand": "git log -1 --pretty=%B | grep -q '\\[skip deploy\\]'",
   "rewrites": [
     { "source": "/api/auth/login", "destination": "/api/auth?mobileLogin=1" },
     { "source": "/api/health", "destination": "/api/me/health" }

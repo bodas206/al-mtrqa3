@@ -3,7 +3,7 @@
 // /api/me/progress, /api/updates, /api/media and /api/admin/* is built on this file.
 // The contract is documented in the Android repository at docs/api.md.
 import crypto from "node:crypto";
-import { json, readBody, authUser, ghGetFile, ghPutFile } from "./_lib.js";
+import { json, readBody, authUser, ghGetFile, ghPutFile, MLO_REPO, MLO_BRANCH } from "./_lib.js";
 
 export const API_VERSION = 1;
 export { readBody };
@@ -11,6 +11,9 @@ export { readBody };
 const CONTENT_PATH = "data/content.json";
 const SUBJECTS_PATH = "data/subjects.json";
 const OVERLAY_PATH = "data/overlays.json";
+const MLO_PATH = "data/mlo.json";
+// My Lecture Online course ids (kept separate from the FCES subjects).
+export const MLO_COURSE_IDS = new Set(["442", "443", "444", "490", "475", "476", "477"]);
 
 // --------------------------------------------------------------- responses --
 export function ok(res, payload = {}, status = 200) {
@@ -120,6 +123,122 @@ export async function readContent() {
     if (!j.courses || typeof j.courses !== "object") j.courses = {};
     return j;
   });
+}
+
+// ------------------------------------------------------- My Lecture Online ----
+// One catalog file (data/mlo.json) in the code repo: built by tools/myl_fetch.py
+// from the My Lecture Online collector snapshot and refreshed by tools/myl_pull.py
+// (the "شد" button, which copies new videos/PDFs into Drive). The full file keeps
+// upstream CDN/PDF urls for the puller; mloCoursePublic() is the web-safe view.
+export async function readMloRaw() {
+  return cached("mlo", 30_000, async () => {
+    const f = await ghGetFile(MLO_PATH, { repo: MLO_REPO, branch: MLO_BRANCH });
+    if (!f) return null;
+    try {
+      const j = JSON.parse(f.content);
+      if (!j || typeof j !== "object" || !j.courses || typeof j.courses !== "object") return null;
+      return j;
+    } catch {
+      return null;
+    }
+  });
+}
+
+function cleanMloTitle(v) {
+  return String(v || "").trim() || "محاضرة";
+}
+
+const MLO_DRIVE_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
+const MLO_CDN_VIDEO_RE = /^https:\/\/lms915c22\.b-cdn\.net\/.+\.mp4$/;
+const MLO_PDF_HOST_RE = /^https:\/\/www\.mylectureonline\.com\/uploads\/lesson_files\//;
+
+/** Web-safe projection of one My Lecture Online course. Raw upstream urls are
+ *  only exposed when the lesson has not been copied to Drive yet. */
+export function mloCoursePublic(raw, cid) {
+  const c = raw && raw.courses ? raw.courses[String(cid)] : null;
+  if (!c) return null;
+  const sections = [];
+  for (const sec of c.sections || []) {
+    const items = [];
+    for (const l of sec.lessons || []) {
+      const isPdf = l.type === "pdf";
+      const base = {
+        id: String(l.id || ""),
+        title: cleanMloTitle(l.title),
+        type: isPdf ? "pdf" : "video",
+        duration: String(l.duration || ""),
+        order: Number.isFinite(Number(l.order)) ? Number(l.order) : 0,
+        mime: isPdf ? "application/pdf" : "video/mp4",
+      };
+      if (l.unavailable) { items.push({ ...base, hidden: true, unavailable: true }); continue; }
+      const driveId = String(l.drive_id || "");
+      const driveOk = MLO_DRIVE_ID_RE.test(driveId);
+      let src = "";
+      if (!driveOk) {
+        if (isPdf && MLO_PDF_HOST_RE.test(String(l.pdf || ""))) src = l.pdf;
+        else if (!isPdf && MLO_CDN_VIDEO_RE.test(String(l.video || ""))) src = l.video;
+      }
+      if (!driveOk && !src) continue;
+      items.push({ ...base, drive_id: driveOk ? driveId : "", src });
+    }
+    if (!items.length) continue;
+    sections.push({
+      id: String(sec.id || ""),
+      title: String(sec.title || "").trim() || "قسم",
+      order: Number.isFinite(Number(sec.order)) ? Number(sec.order) : 0,
+      lessonsCount: items.filter((i) => !i.hidden).length,
+      items,
+    });
+  }
+  sections.sort((a, b) => a.order - b.order);
+  sections.forEach((s, i) => { s.order = i; s.items.sort((a, b) => a.order - b.order); });
+  const lessons = sections.flatMap((s) => s.items).filter((i) => !i.hidden);
+  const driveCount = lessons.filter((i) => i.drive_id).length;
+  return {
+    id: String(c.id || cid),
+    title: String(c.title || "").trim() || `مادة ${cid}`,
+    instructor: String(c.instructorAr || c.instructor || "").trim(),
+    thumbnail: String(c.thumbnail || ""),
+    lessonsCount: lessons.length,
+    driveCount,
+    sectionsCount: sections.length,
+    updatedAt: raw.updated || null,
+    sections,
+  };
+}
+
+/** Compact per-teacher metadata for the home section (no section bodies). */
+export function mloSummary(raw) {
+  if (!raw) return { updated: null, teachers: [] };
+  const teachers = [];
+  for (const t of raw.teachers || []) {
+    const courses = [];
+    for (const cid of t.courses || []) {
+      const pub = mloCoursePublic(raw, cid);
+      if (!pub) continue;
+      // Home cards only need counts; raw lesson urls/sections stay in the course detail call.
+      const { sections, ...rest } = pub;
+      courses.push(rest);
+    }
+    if (courses.length) teachers.push({ id: t.id, name: t.name, en: t.en || "", tone: t.tone || "", courses });
+  }
+  return { updated: raw.updated || null, teachers };
+}
+
+/** All MLO lesson items indexed by lesson id (for /api/media tickets). */
+export function mloItemMap(raw) {
+  const map = new Map();
+  if (!raw) return map;
+  for (const cid of Object.keys(raw.courses || {})) {
+    const pub = mloCoursePublic(raw, cid);
+    if (!pub) continue;
+    for (const sec of pub.sections) {
+      for (const it of sec.items) {
+        if (!it.hidden && it.id) map.set(it.id, { courseId: pub.id, course: pub, item: it, sectionId: sec.id, sectionTitle: sec.title });
+      }
+    }
+  }
+  return map;
 }
 
 export async function readSubjectsFile() {

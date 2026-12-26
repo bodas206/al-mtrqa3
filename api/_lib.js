@@ -4,6 +4,8 @@ import crypto from "node:crypto";
 export const REPO = (process.env.DATA_REPO || "bodas206/al-mtrqa3-data").trim();
 export const CODE_REPO = (process.env.CODE_REPO || "bodas206/al-mtrqa3").trim();
 export const BRANCH = (process.env.DATA_BRANCH || "main").trim();
+export const MLO_REPO = (process.env.MLO_REPO || "bodas206/al-mtrqa3").trim();
+export const MLO_BRANCH = (process.env.MLO_BRANCH || "main").trim();
 const GH = "https://api.github.com";
 
 // ------------------------------------------------------------------ tokens ---
@@ -96,17 +98,18 @@ const AUTH_FAIL_STATUSES = new Set([401, 403]);
 
 // ETag cache: GitHub answers 304 Not Modified without charging the rate limit,
 // so warm instances revalidate cheaply instead of re-downloading whole files.
-const _etagCache = new Map(); // path -> { etag, content, sha }
+const _etagCache = new Map(); // repo|branch|path -> { etag, content, sha }
 
-export async function ghGetFile(path) {
+export async function ghGetFile(path, { repo = REPO, branch = BRANCH } = {}) {
   const tokens = orderedTokens();
   if (tokens.length === 0) throw new Error("github get: no GITHUB_TOKEN configured");
-  const cached = _etagCache.get(path);
+  const cacheKey = `${repo}|${branch}|${path}`;
+  const cached = _etagCache.get(cacheKey);
   let lastStatus = 0;
   for (const token of tokens) {
     const headers = ghHeaders(token);
     if (cached && cached.etag) headers["If-None-Match"] = cached.etag;
-    const r = await fetch(`${GH}/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`, {
+    const r = await fetch(`${GH}/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, {
       headers,
       cache: "no-store",
     });
@@ -114,13 +117,13 @@ export async function ghGetFile(path) {
       markGood(token);
       return { content: cached.content, sha: cached.sha };
     }
-    if (r.status === 404) { markGood(token); _etagCache.delete(path); return null; }
+    if (r.status === 404) { markGood(token); _etagCache.delete(cacheKey); return null; }
     if (r.ok) {
       markGood(token);
       const j = await r.json();
       const content = Buffer.from(j.content || "", "base64").toString("utf8");
       const etag = r.headers.get("etag");
-      if (etag && j.sha) _etagCache.set(path, { etag, content, sha: j.sha });
+      if (etag && j.sha) _etagCache.set(cacheKey, { etag, content, sha: j.sha });
       return { content, sha: j.sha };
     }
     lastStatus = r.status;

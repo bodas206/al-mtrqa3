@@ -51,6 +51,24 @@
   const syncState = {};
   const pollers = {};
   const pollFails = {};
+  // My Lecture Online (platform=mlo) shares the pull UI but a different endpoint param.
+  const mloSync = {};
+  const mloPollers = {};
+  const mloPollFails = {};
+  let mloData = null;
+
+  const MLO_ICONS = {
+    cost: SUBJECT_ICONS.cost, finance: SUBJECT_ICONS.finance, stats: SUBJECT_ICONS.stats,
+    public: SUBJECT_ICONS.public, insurance: SUBJECT_ICONS.insurance,
+  };
+  function mloIconFor(title) {
+    const t = String(title || '').toLowerCase();
+    if (t.includes('cost')) return 'cost';
+    if (t.includes('insurance')) return 'insurance';
+    if (t.includes('statistic')) return 'stats';
+    if (t.includes('finance')) return t.includes('public') ? 'public' : 'finance';
+    return 'cost';
+  }
 
   function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -312,6 +330,182 @@
     }
   }
 
+  /* ------------------------------------- My Lecture Online (platform mlo) -- */
+  async function loadMlo(silent = false) {
+    try {
+      mloData = await getJson('/api/content?platform=mlo');
+    } catch (e) {
+      if (!silent && e.status !== 401) toast('تعذّر تحميل بيانات My Lecture Online', 'error');
+    }
+    renderMlo();
+  }
+
+  function mloRowHTML(c, teacher) {
+    const st = mloSync[c.id] || {};
+    const isBusy = !!st.busy;
+    const edited = (c.lessonsCount || 0);
+    const pulled = c.driveCount || 0;
+    const msg = st.message || '';
+    return `
+      <div class="course-row mlo-row" data-mlo-course="${esc(c.id)}">
+        <span class="course-row-ic">${MLO_ICONS[mloIconFor(c.title)] || MLO_ICONS.cost}</span>
+        <div class="course-row-main">
+          <strong>${esc(c.title)}</strong>
+          <small>
+            <span class="tag-on">${esc(c.id)}</span>
+            <span>${edited} درس · ${c.sectionsCount || 0} قسم</span>
+            <span>${pulled} على Drive</span>
+          </small>
+        </div>
+        <div class="course-row-side">
+          <button type="button" class="btn btn-pull course-pull ${isBusy ? 'is-loading' : ''}" data-mlo-pull="${esc(c.id)}" ${isBusy ? 'disabled' : ''}>
+            ${isBusy ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>` : `${ICON_PULL}<span>شد</span>`}
+          </button>
+          <span class="course-status ${st.state === 'error' ? 'is-error' : st.state === 'done' ? 'is-done' : ''} ${msg ? '' : 'hidden'}" data-mlo-status="${esc(c.id)}">${esc(msg)}</span>
+        </div>
+      </div>`;
+  }
+
+  function mloTeacherHTML(t, idx) {
+    return `
+      <article class="mlo-card tone-${esc(t.tone || 'gold')}" style="--i:${idx}">
+        <div class="mlo-card-head">
+          <span class="mlo-card-av">${svg('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c.6-3.5 3.4-5.6 7-5.6s6.4 2.1 7 5.6"/>')}</span>
+          <div class="mlo-card-info">
+            <h3>${esc(t.name)}</h3>
+            ${t.en ? `<small dir="ltr" lang="en">${esc(t.en)}</small>` : ''}
+          </div>
+          <span class="mlo-card-count">${(t.courses || []).length} مواد</span>
+        </div>
+        <div class="mlo-card-rows">
+          ${(t.courses || []).map((c) => mloRowHTML(c, t)).join('')}
+        </div>
+      </article>`;
+  }
+
+  function renderMlo() {
+    const box = $('#mlo-teachers');
+    if (!box) return;
+    if (!mloData) {
+      box.innerHTML = '<div class="admin-empty"><h3>جاري تحميل بيانات My Lecture Online…</h3></div>';
+      return;
+    }
+    const teachers = mloData.teachers || [];
+    if (!teachers.length) {
+      box.innerHTML = '<div class="admin-empty"><h3>مفيش بيانات My Lecture Online</h3><p>ملف data/mlo.json مش موجود في الريبو.</p></div>';
+      return;
+    }
+    box.innerHTML = teachers.map((t, i) => mloTeacherHTML(t, i)).join('');
+  }
+
+  function setMloSync(id, patch) {
+    mloSync[id] = { ...(mloSync[id] || {}), ...patch };
+    updateMloUI(id);
+  }
+
+  function updateMloUI(id) {
+    const st = mloSync[id] || {};
+    const row = $(`.mlo-row[data-mlo-course="${id}"]`);
+    if (!row) return;
+    const btn = $('[data-mlo-pull]', row);
+    const isBusy = !!st.busy;
+    if (btn) {
+      btn.disabled = isBusy;
+      btn.classList.toggle('is-loading', isBusy);
+      btn.innerHTML = isBusy
+        ? `<span>${st.state === 'queued' ? 'في الانتظار…' : 'جاري الشد…'}</span>`
+        : `${ICON_PULL}<span>شد</span>`;
+    }
+    const status = $('[data-mlo-status]', row);
+    if (status) {
+      status.textContent = st.message || '';
+      status.classList.toggle('hidden', !st.message);
+      status.classList.toggle('is-error', st.state === 'error');
+      status.classList.toggle('is-done', st.state === 'done');
+    }
+  }
+
+  function stopMloPolling(id) {
+    if (mloPollers[id]) { clearInterval(mloPollers[id]); delete mloPollers[id]; }
+    mloPollFails[id] = 0;
+  }
+
+  function stopAllMloPolling() { Object.keys(mloPollers).forEach(stopMloPolling); }
+
+  function mloCourseTitle(id) {
+    if (!mloData) return id;
+    for (const t of mloData.teachers || []) {
+      for (const c of t.courses || []) if (String(c.id) === String(id)) return c.title;
+    }
+    return id;
+  }
+
+  function startMloPolling(id) {
+    stopMloPolling(id);
+    const tick = async () => {
+      try {
+        const r = await getJson(`/api/sync?platform=mlo&course=${encodeURIComponent(id)}`);
+        mloPollFails[id] = 0;
+        if (r.state === 'queued' || r.state === 'running') {
+          setMloSync(id, {
+            busy: true, state: r.state,
+            message: r.state === 'queued' ? 'في انتظار بدء العملية…' : 'جاري جلب الجديد وحفظه على Drive…',
+          });
+          return;
+        }
+        if (r.state === 'done') {
+          stopMloPolling(id);
+          const added = Array.isArray(r.added) ? r.added : [];
+          const failed = Array.isArray(r.failed) ? r.failed : [];
+          if (added.length) {
+            setMloSync(id, { busy: false, state: 'done', message: `تم جلب ${added.length} عنصر جديد ✓` });
+            toast(`تم جلب ${added.length} عنصر جديد — ${mloCourseTitle(id)}`, 'success', 5000);
+            await loadMlo(true);
+          } else {
+            setMloSync(id, { busy: false, state: 'done', message: 'مفيش جديد — كل المحتوى موجود ✓' });
+            toast('مفيش جديد — كل المحتوى موجود', failed.length ? 'error' : 'info', 4200);
+          }
+          if (failed.length) toast(`${failed.length} ملف فشل جلبه — جرّب شد تاني`, 'error', 5200);
+          return;
+        }
+        if (r.state === 'error') {
+          stopMloPolling(id);
+          setMloSync(id, { busy: false, state: 'error', message: r.error || 'فشل الشد — جرّب مرة أخرى' });
+          toast(r.error || 'فشل الشد — جرّب مرة أخرى', 'error', 5000);
+          return;
+        }
+      } catch (e) {
+        if (e.status === 401) { stopMloPolling(id); return; }
+        mloPollFails[id] = (mloPollFails[id] || 0) + 1;
+        if (mloPollFails[id] >= 6) {
+          stopMloPolling(id);
+          setMloSync(id, { busy: false, state: 'error', message: 'تعذّر متابعة حالة الشد — حاول تاني' });
+        }
+      }
+    };
+    mloPollers[id] = setInterval(tick, 4000);
+    setTimeout(tick, 1000);
+  }
+
+  async function startMloPull(id) {
+    const cur = mloSync[id];
+    if (cur && cur.busy) return;
+    setMloSync(id, { busy: true, state: 'queued', message: 'جاري بدء الشد…' });
+    try {
+      const r = await getJson('/api/sync', { method: 'POST', body: { platform: 'mlo', course: id } });
+      setMloSync(id, {
+        busy: true,
+        state: r.already ? (r.state || 'running') : 'queued',
+        message: r.already ? 'الشد شغال بالفعل — في انتظار النتيجة…' : 'في انتظار بدء العملية…',
+      });
+      startMloPolling(id);
+    } catch (e) {
+      if (e.status === 401) return;
+      setMloSync(id, { busy: false, state: 'error', message: e.message || 'تعذّر بدء الشد' });
+      toast(e.message || 'تعذّر بدء الشد', 'error');
+    }
+  }
+
   function hideBoot() {
     const b = $('#admin-boot');
     if (!b) return;
@@ -321,6 +515,7 @@
 
   function showLogin(message) {
     stopAllPolling();
+    stopAllMloPolling();
     $('#admin-app').classList.add('hidden');
     $('#admin-login').classList.remove('hidden');
     hideBoot();
@@ -595,7 +790,7 @@
     $('#refresh-users').addEventListener('click', async () => {
       const btn = $('#refresh-users');
       btn.disabled = true;
-      await Promise.all([refreshUsers(), loadContent(true)]);
+      await Promise.all([refreshUsers(), loadContent(true), loadMlo(true)]);
       btn.disabled = false;
     });
 
@@ -603,6 +798,11 @@
       const btn = e.target.closest('[data-pull]');
       if (!btn) return;
       startPull(btn.getAttribute('data-pull'));
+    });
+    $('#mlo-teachers').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mlo-pull]');
+      if (!btn) return;
+      startMloPull(btn.getAttribute('data-mlo-pull'));
     });
 
     $('#users-body').addEventListener('click', async (e) => {
@@ -647,7 +847,8 @@
     renderCourses();
     if (token) {
       showApp();
-      const [ok] = await Promise.all([refreshUsers(true), loadContent(true)]);
+      const ok = await refreshUsers(true);
+      await Promise.all([loadContent(true), loadMlo(true)]);
       if (!ok && token) toast('تعذّر الاتصال بالخادم — اضغط تحديث القائمة', 'error');
       return;
     }

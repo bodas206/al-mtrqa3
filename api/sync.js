@@ -1,11 +1,14 @@
 // Al-Mtrqa3 — "شد" : trigger a course pull (GitHub Actions) and report its status.
 // POST {course} -> queue pull + dispatch workflow
 // GET  ?course=ID -> current status from data/sync/{course}.json
+// My Lecture Online (platform=mlo): POST/GET {platform:"mlo", course:"490"} -> MLO teacher pull
 import {
   json, readBody, authUser, ghGetFile, ghPutFile, ghHeaders, REPO, CODE_REPO,
 } from "./_lib.js";
 
 const COURSES = new Set(["2293", "2294", "2295", "2296", "2297", "2298", "2307", "2308", "2309", "2310"]);
+// My Lecture Online: one pull per course (442..477 + 490) backed by its instructor card.
+const MLO_COURSES = new Set(["442", "443", "444", "490", "475", "476", "477"]);
 const STALE_MS = 20 * 60 * 1000;
 const STATUS_PATH = (cid) => `data/sync/${cid}.json`;
 
@@ -25,9 +28,12 @@ export default async function handler(req, res) {
   const me = await authUser(req, ["admin"]);
   if (!me) return json(res, 401, { error: "unauthorized" });
   try {
+    const platform = String((req.query && req.query.platform) || "").trim().toLowerCase();
+    const isMlo = platform === "mlo";
     if (req.method === "GET") {
       const cid = String(req.query.course || "");
-      if (!COURSES.has(cid)) return json(res, 400, { error: "bad course" });
+      const known = isMlo ? MLO_COURSES : COURSES;
+      if (!known.has(cid)) return json(res, 400, { error: "bad course" });
       const st = await readStatus(cid);
       if ((st.state === "queued" || st.state === "running") && !isFresh(st)) {
         return json(res, 200, {
@@ -40,23 +46,27 @@ export default async function handler(req, res) {
 
     if (req.method === "POST") {
       const b = await readBody(req);
-      const cid = String(b.course || "");
-      if (!COURSES.has(cid)) return json(res, 400, { error: "bad course" });
+      const cid = String((b && b.course) || "");
+      const bMlo = isMlo || (b && b.platform === "mlo");
+      const known = bMlo ? MLO_COURSES : COURSES;
+      if (!known.has(cid)) return json(res, 400, { error: "bad course" });
       const cur = await readStatus(cid);
       if (isFresh(cur)) {
         return json(res, 200, { ok: true, already: true, state: cur.state, status: cur });
       }
       const now = new Date().toISOString();
       const status = {
-        course: cid, state: "queued", queued_at: now, started_at: now, updated_at: now,
+        course: cid, platform: bMlo ? "mlo" : "fces", state: "queued",
+        queued_at: now, started_at: now, updated_at: now,
         requested_by: me.name || me.role, added: [], failed: [], error: null,
       };
       await ghPutFile(STATUS_PATH(cid), JSON.stringify(status, null, 2) + "\n", `sync(${cid}): queued [skip ci]`);
 
+      const eventType = bMlo ? "sync-mlo" : "sync-course";
       const r = await fetch(`https://api.github.com/repos/${CODE_REPO}/dispatches`, {
         method: "POST",
         headers: ghHeaders(),
-        body: JSON.stringify({ event_type: "sync-course", client_payload: { course: cid, requested_at: now } }),
+        body: JSON.stringify({ event_type: eventType, client_payload: { course: cid, requested_at: now } }),
         cache: "no-store",
       });
       if (!r.ok) {

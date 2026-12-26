@@ -22,6 +22,9 @@
     { id: '2310', ar: 'التأمين', base: 'Insurance', mode: 'offline', icon: 'insurance', teacher: 'Ahmed Essam' },
   ];
   const SUBJ_BY_ID = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
+  // My Lecture Online — separate platform, served by /api/content?platform=mlo.
+  const MLO_BY_ID = {};
+  let mloState = { loading: false, error: false, data: null };
   const KIND_LABEL = { video: 'فيديو', pdf: 'ملف PDF', audio: 'تسجيل صوتي', image: 'صورة', file: 'ملف' };
 
   /* ------------------------------------------------------------ icons -- */
@@ -318,6 +321,34 @@
     }
   }
 
+  // My Lecture Online summary (teachers + their courses). Loaded once per session;
+  // the section renders a skeleton while it's in flight.
+  async function loadMlo(force = false) {
+    if (mloState.data && !force) return mloState.data;
+    if (mloState.loading) return null;
+    mloState.loading = true;
+    mloState.error = false;
+    try {
+      const data = await api('/api/content?platform=mlo');
+      mloState.data = data;
+      for (const t of data.teachers || []) {
+        for (const c of t.courses || []) MLO_BY_ID[c.id] = { ...c, teacher: t.name, teacherTone: t.tone };
+      }
+      return data;
+    } catch (e) {
+      if (e.status === 401) throw e;
+      mloState.error = true;
+      return null;
+    } finally {
+      mloState.loading = false;
+    }
+  }
+
+  async function loadMloCourse(id) {
+    const data = await api(`/api/content?platform=mlo&course=${encodeURIComponent(id)}`);
+    return data.course || null;
+  }
+
   /* ---------------------------------------------------------- routing -- */
   function navigate(id) {
     const target = id ? `#/subject/${id}` : '#/';
@@ -328,13 +359,24 @@
     }
   }
 
+  function navigateMlo(id) {
+    const target = `#/mlo/${id}`;
+    if (location.hash === target) applyRoute();
+    else location.hash = target;
+  }
+
   function applyRoute() {
     if (!state.user) return;
     const m = /^#\/subject\/(\d+)/.exec(location.hash || '');
+    const mm = /^#\/mlo\/(\d+)/.exec(location.hash || '');
     if (m && SUBJ_BY_ID[m[1]]) {
       state.view = 'subject';
       state.subjectId = m[1];
       renderSubject(m[1]);
+    } else if (mm) {
+      state.view = 'mlo';
+      state.subjectId = mm[1];
+      renderMloSubject(mm[1]);
     } else {
       state.view = 'home';
       state.subjectId = null;
@@ -345,6 +387,7 @@
 
   function renderCurrent() {
     if (state.view === 'subject' && state.subjectId) renderSubject(state.subjectId);
+    else if (state.view === 'mlo' && state.subjectId) renderMloSubject(state.subjectId);
     else renderHome();
   }
 
@@ -393,7 +436,10 @@
           <h3>${state.contentError ? 'تعذّر تحميل المحتوى' : 'جاري التحميل…'}</h3>
           <p>${state.contentError ? 'تأكد من الاتصال بالإنترنت وحاول مرة أخرى.' : 'استنى لحظة وهتلاقي المواد هنا.'}</p>
           ${state.contentError ? '<button class="btn btn-pull btn-pull-lg" id="retry-content">إعادة المحاولة</button>' : ''}
-        </div>`;
+        </div>
+        <div id="mlo-section"></div>`;
+      // My Lecture Online does not depend on the FCES content feed.
+      renderMloSection();
       const retry = $('#retry-content');
       if (retry) retry.addEventListener('click', async () => {
         try { await loadContent(); renderHome(); } catch { /* ignore */ }
@@ -442,7 +488,10 @@
 
       ${makeSection('online', 'أونلاين', 'شرح الفيديو والملفات — ذاكر في أي وقت', onlineIcon)}
       ${makeSection('offline', 'أوفلاين', 'ريكورد الحصص والسبورات والمذكرات', offlineIcon)}
+      <div id="mlo-section"></div>
     `;
+    // My Lecture Online is a separate platform: its own section under the FCES groups.
+    renderMloSection();
   }
 
   /* ---------------------------------------------------------- subject -- */
@@ -559,6 +608,226 @@
       </div>`;
   }
 
+  /* ------------------------------------------------- My Lecture Online -- */
+  // Separate platform from FCES: 3 instructor cards, each listing its courses.
+  // Clicking a course opens its sections/lessons (videos + PDFs from Drive).
+  const MLO_SUBJECT_ICONS = {
+    cost: SUBJECT_ICONS.cost, finance: SUBJECT_ICONS.finance, stats: SUBJECT_ICONS.stats,
+    public: SUBJECT_ICONS.public, insurance: SUBJECT_ICONS.insurance,
+  };
+  function mloCourseIcon(c) {
+    const t = String((c && c.title) || '').toLowerCase();
+    if (t.includes('cost')) return 'cost';
+    if (t.includes('insurance')) return 'insurance';
+    if (t.includes('statistic')) return 'stats';
+    if (t.includes('finance')) return t.includes('public') ? 'public' : 'finance';
+    return 'cost';
+  }
+
+  function mloTeacherCardHTML(t, idx) {
+    const courses = t.courses || [];
+    return `
+      <article class="mlo-teacher tone-${esc(t.tone || 'gold')}" style="--i:${idx}">
+        <div class="mlo-teacher-head">
+          <span class="mlo-avatar">${ICON.teacher}</span>
+          <div class="mlo-teacher-info">
+            <h3>${esc(t.name)}</h3>
+            ${t.en ? `<span class="mlo-teacher-en" dir="ltr" lang="en">${esc(t.en)}</span>` : ''}
+          </div>
+          <span class="mlo-count">${courses.length} مواد</span>
+        </div>
+        <div class="mlo-courses">
+          ${courses.map((c) => `
+            <button type="button" class="mlo-course" data-mlo="${esc(c.id)}">
+              <span class="mlo-course-ic">${MLO_SUBJECT_ICONS[mloCourseIcon(c)] || MLO_SUBJECT_ICONS.cost}</span>
+              <span class="mlo-course-main">
+                <strong>${esc(c.title)}</strong>
+                <small>${c.lessonsCount} درس${c.sectionsCount ? ` · ${c.sectionsCount} قسم` : ''}</small>
+              </span>
+              <span class="mlo-course-go">${ICON.arrow}</span>
+            </button>`).join('')}
+        </div>
+      </article>`;
+  }
+
+  async function renderMloSection() {
+    const host = $('#mlo-section');
+    if (!host) return;
+    if (!mloState.data && !mloState.loading) await loadMlo();
+    const data = mloState.data;
+    if (!data) {
+      host.innerHTML = `
+        <section class="group group-mlo">
+          <div class="group-head">
+            <div class="group-title">
+              <span class="group-orb">${ICON.cloudDown}</span>
+              <div>
+                <h2>My Lecture Online</h2>
+                <p>${mloState.error ? 'تعذّر تحميل محتوى My Lecture — اضغط إعادة المحاولة' : 'جاري تحميل مواد الدكاترة…'}</p>
+              </div>
+            </div>
+          </div>
+          ${mloState.error ? '<button class="btn btn-pull btn-pull-lg" id="retry-mlo">إعادة المحاولة</button>' : '<div class="mlo-skeleton"></div>'}
+        </section>`;
+      const retry = $('#retry-mlo');
+      if (retry) retry.addEventListener('click', async () => { await loadMlo(true); renderMloSection(); });
+      return;
+    }
+    const teachers = data.teachers || [];
+    host.innerHTML = `
+      <section class="group group-mlo">
+        <div class="group-head">
+          <div class="group-title">
+            <span class="group-orb">${svg('<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14.5H6.5A2.5 2.5 0 0 0 4 21V6.5Z"/><path d="M4 21a2.5 2.5 0 0 1 0-5h16"/><path d="M8 8.5h8"/><path d="M8 12h5"/>')}</span>
+            <div>
+              <h2>My Lecture Online</h2>
+              <p>محتوى الدكاترة — فيديوهات ومذكرات مرتبة حسب الأقسام</p>
+            </div>
+          </div>
+          <span class="group-count">${teachers.length} دكاترة</span>
+        </div>
+        <div class="mlo-teachers">
+          ${teachers.map((t, i) => mloTeacherCardHTML(t, i)).join('')}
+        </div>
+      </section>`;
+  }
+
+  function mloLessonRow(cid, l) {
+    const kind = l.type === 'pdf' ? 'pdf' : 'video';
+    const label = KIND_LABEL[kind];
+    const size = fmtSize(l.size);
+    const dead = !!l.unavailable;
+    return `
+      <div class="file-row ${dead ? 'is-dead' : ''}" data-fid="${esc(l.id)}" data-cid="${cid}" tabindex="${dead ? -1 : 0}" role="button"
+           data-search="${esc(((l.title || '') + ' ' + label).toLowerCase())}">
+        <span class="file-icon kind-${esc(kind)}">${KIND_ICONS[kind] || KIND_ICONS.file}</span>
+        <div class="file-main">
+          <strong>${esc(l.title || 'درس')}</strong>
+          <small>${esc(label)}${size ? ' · ' + esc(size) : ''}${dead ? ' · غير متاح حاليًا' : ''}</small>
+        </div>
+        <div class="file-actions">
+          ${dead
+            ? '<span class="mlo-dead">غير متاح</span>'
+            : `<button type="button" class="btn btn-view" data-view="${esc(l.id)}">${ICON.play}<span>${kind === 'video' ? 'مشاهدة' : 'فتح'}</span></button>
+               ${l.drive_id ? `<a class="icon-btn drive-link" href="${esc(driveView(l.drive_id))}" target="_blank" rel="noopener" title="فتح في Google Drive" aria-label="فتح في Google Drive">${ICON.external}</a>` : ''}`}
+        </div>
+      </div>`;
+  }
+
+  function mloGroups(course) {
+    const groups = (course.sections || []).map((sec) => ({
+      title: sec.title || 'قسم',
+      lessons: (sec.items || []).filter((l) => !l.hidden),
+    })).filter((g) => g.lessons.length);
+    groups.sort((a, b) => 0);
+    return groups;
+  }
+
+  async function renderMloSubject(id) {
+    const home = $('#home-view');
+    const box = $('#subject-view');
+    home.classList.add('hidden');
+    box.classList.remove('hidden');
+    const meta = MLO_BY_ID[id] || {};
+    box.innerHTML = `
+      <div class="subject-view-wrap mlo-view">
+        <div class="subject-top">
+          <button type="button" class="btn btn-soft btn-back" data-back>${ICON.arrow}<span>رجوع</span></button>
+        </div>
+        <header class="subject-hero mlo-hero">
+          <div class="subject-icon">${MLO_SUBJECT_ICONS[mloCourseIcon(meta)] || MLO_SUBJECT_ICONS.cost}</div>
+          <div class="subject-info">
+            <span class="mode-pill mlo-pill">My Lecture Online</span>
+            <h1>${esc(meta.title || 'مادة')}</h1>
+            <p class="subject-meta">
+              ${meta.teacher ? `<span>${ICON.teacher}${esc(meta.teacher)}</span>` : ''}
+              <span>جاري التحميل…</span>
+            </p>
+          </div>
+        </header>
+        <div class="empty-panel"><div class="empty-3d">${ICON.refresh}</div><h3>جاري تحميل المحتوى…</h3></div>
+      </div>`;
+    let course;
+    try {
+      course = await loadMloCourse(id);
+    } catch (e) {
+      if (e.status === 401) return;
+      box.innerHTML = `
+        <div class="subject-view-wrap mlo-view">
+          <div class="subject-top"><button type="button" class="btn btn-soft btn-back" data-back>${ICON.arrow}<span>رجوع</span></button></div>
+          <div class="empty-panel">
+            <div class="empty-3d">${ICON.alert}</div>
+            <h3>تعذّر تحميل المادة</h3>
+            <p>${esc(e.message || 'جرّب تاني بعد شوية')}</p>
+          </div>
+        </div>`;
+      return;
+    }
+    if (!course) return;
+    const groups = mloGroups(course);
+    const total = groups.reduce((n, g) => n + g.lessons.length, 0);
+    const videos = groups.reduce((n, g) => n + g.lessons.filter((l) => l.type !== 'pdf').length, 0);
+    const pdfs = groups.reduce((n, g) => n + g.lessons.filter((l) => l.type === 'pdf').length, 0);
+
+    let bodyHTML = '';
+    if (!total) {
+      bodyHTML = `
+        <div class="empty-panel">
+          <div class="empty-3d">${ICON.cloudDown}</div>
+          <h3>لسه مفيش محتوى في المادة دي</h3>
+          <p>أول ما ينزل محتوى جديد للمادة دي هيظهر هنا تلقائيًا — ارجع تاني بعد شوية.</p>
+        </div>`;
+    } else {
+      bodyHTML = `
+        <div class="subject-tools">
+          <label class="search-wrap">
+            ${ICON.search}
+            <input id="subject-search" type="search" placeholder="ابحث عن محاضرة أو ملف…" autocomplete="off" aria-label="بحث في المحتوى">
+          </label>
+        </div>
+        <div class="chapters" id="chapters">
+          ${groups.map((g, gi) => {
+            const num = String(gi + 1).padStart(2, '0');
+            return `
+              <details class="chapter" open data-chapter>
+                <summary>
+                  <span class="ch-num">${num}</span>
+                  <span class="ch-title">${esc(g.title)}</span>
+                  <span class="ch-count">${g.lessons.length} درس</span>
+                  <span class="ch-chevron">${ICON.chevron}</span>
+                </summary>
+                <div class="file-list">
+                  ${g.lessons.map((l) => mloLessonRow(id, l)).join('')}
+                </div>
+              </details>`;
+          }).join('')}
+          <div class="no-results hidden" id="no-results">مفيش نتائج مطابقة للبحث</div>
+        </div>`;
+    }
+
+    box.innerHTML = `
+      <div class="subject-view-wrap mlo-view">
+        <div class="subject-top">
+          <button type="button" class="btn btn-soft btn-back" data-back>${ICON.arrow}<span>كل المواد</span></button>
+        </div>
+        <header class="subject-hero mlo-hero">
+          <div class="subject-icon">${MLO_SUBJECT_ICONS[mloCourseIcon(course)] || MLO_SUBJECT_ICONS.cost}</div>
+          <div class="subject-info">
+            <span class="mode-pill mlo-pill">My Lecture Online</span>
+            <h1>${esc(course.title || 'مادة')}</h1>
+            <p class="subject-meta">
+              ${course.instructor ? `<span>${ICON.teacher}${esc(course.instructor)}</span>` : ''}
+              <span>${esc(course.id ? `كود ${course.id}` : '')}</span>
+              <span>${ICON.cloudDown}<span>${groups.length} قسم · ${videos} فيديو · ${pdfs} PDF</span></span>
+            </p>
+          </div>
+        </header>
+        ${bodyHTML}
+      </div>`;
+    // keep the active course around so the viewer can resolve a lesson
+    mloState.course = course;
+  }
+
   function filterSubject(query) {
     const q = String(query || '').trim().toLowerCase();
     const chapters = $$('#subject-view [data-chapter]');
@@ -644,6 +913,59 @@
     setTimeout(() => { const btn = $('#viewer-close'); if (btn) btn.focus(); }, 30);
   }
 
+  // My Lecture Online lesson: play from Drive when the puller backed it up, else
+  // the upstream lesson URL (same-origin rules as the catalog projection).
+  function openMloViewer(cid, fid) {
+    const course = mloState.course && String(mloState.course.id) === String(cid) ? mloState.course : null;
+    if (!course) return;
+    let lesson = null;
+    for (const sec of course.sections || []) {
+      for (const it of sec.items || []) if (String(it.id) === String(fid)) lesson = it;
+    }
+    if (!lesson || lesson.unavailable) return;
+    const kind = lesson.type === 'pdf' ? 'pdf' : 'video';
+    const id = lesson.drive_id || '';
+    const src = lesson.src || '';
+    const title = lesson.title || 'درس';
+    const modal = $('#viewer');
+    const body = $('#viewer-body');
+    const pill = $('#viewer-kind');
+    state.viewerKey = `mlo:${cid}:${fid}`;
+    $('#viewer-title').textContent = title;
+    pill.textContent = KIND_LABEL[kind] || KIND_LABEL.file;
+    pill.className = `kind-pill kind-${kind}`;
+    const metaParts = [KIND_LABEL[kind] || 'ملف'];
+    if (lesson.size) metaParts.push(fmtSize(lesson.size));
+    $('#viewer-meta').textContent = metaParts.join(' · ');
+    const driveBtn = $('#viewer-drive');
+    if (id) { driveBtn.href = driveView(id); driveBtn.classList.remove('hidden'); }
+    else { driveBtn.classList.add('hidden'); driveBtn.removeAttribute('href'); }
+    body.className = 'viewer-body';
+    if (kind === 'video' && id) {
+      body.classList.add('drive-mode');
+      body.innerHTML = `
+        <iframe src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>
+        <div class="video-fallback"><span>لو المشغل مش شغال —</span><a href="${esc(driveView(id))}" target="_blank" rel="noopener">افتح الفيديو في Google Drive</a></div>`;
+    } else if (kind === 'pdf' && id) {
+      body.classList.add('doc-mode');
+      body.innerHTML = `<iframe class="pdf-frame" src="${drivePreview(id)}" allow="autoplay; fullscreen" allowfullscreen title="${esc(title)}"></iframe>`;
+    } else if (kind === 'video' && src) {
+      body.classList.add('video-mode');
+      body.innerHTML = `
+        <video controls playsinline preload="metadata" src="${esc(src)}" title="${esc(title)}"></video>
+        <div class="video-fallback"><span>لو الفيديو مش شغال —</span><a href="${esc(src)}" target="_blank" rel="noopener">افتح الفيديو</a></div>`;
+    } else if (kind === 'pdf' && src) {
+      body.classList.add('doc-mode');
+      body.innerHTML = `<iframe class="pdf-frame" src="${esc(src)}" title="${esc(title)}"></iframe>`;
+    } else {
+      body.innerHTML = `<div class="viewer-loading">الملف غير متاح حاليًا</div>`;
+    }
+    modal.classList.remove('hidden');
+    state.viewerOpen = true;
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => { const btn = $('#viewer-close'); if (btn) btn.focus(); }, 30);
+  }
+
   function closeViewer() {
     const modal = $('#viewer');
     if (!modal || modal.classList.contains('hidden')) return;
@@ -691,6 +1013,8 @@
 
     // home delegation
     $('#home-view').addEventListener('click', (e) => {
+      const mlo = e.target.closest('[data-mlo]');
+      if (mlo) { navigateMlo(mlo.getAttribute('data-mlo')); return; }
       const card = e.target.closest('.course-card');
       if (card) navigate(card.getAttribute('data-id'));
     });
@@ -701,9 +1025,11 @@
       if (e.target.closest('a.drive-link')) return;
       if (e.target.closest('[data-back]')) { navigate(null); return; }
       const row = e.target.closest('.file-row');
-      if (row) {
-        openViewer(row.getAttribute('data-cid'), row.getAttribute('data-fid'));
-      }
+      if (!row) return;
+      const cid = row.getAttribute('data-cid');
+      const fid = row.getAttribute('data-fid');
+      if (row.closest('.mlo-view')) openMloViewer(cid, fid);
+      else openViewer(cid, fid);
     });
     subj.addEventListener('input', (e) => {
       if (e.target && e.target.id === 'subject-search') filterSubject(e.target.value);
@@ -711,7 +1037,11 @@
     subj.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('file-row')) {
         e.preventDefault();
-        openViewer(e.target.getAttribute('data-cid'), e.target.getAttribute('data-fid'));
+        const row = e.target;
+        const cid = row.getAttribute('data-cid');
+        const fid = row.getAttribute('data-fid');
+        if (row.closest('.mlo-view')) openMloViewer(cid, fid);
+        else openViewer(cid, fid);
       }
     });
 
