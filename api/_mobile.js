@@ -31,12 +31,19 @@ export function methodNotAllowed(req, res, allowed) {
 // the GitHub Contents API round trips without making admin edits feel stale.
 const _cache = new Map();
 
+// Stale-while-error: if GitHub is unreachable or throttled, serve the last good
+// copy this warm instance saw rather than failing the whole request.
 async function cached(key, ttlMs, loader) {
   const hit = _cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.data;
-  const data = await loader();
-  _cache.set(key, { at: Date.now(), data });
-  return data;
+  try {
+    const data = await loader();
+    _cache.set(key, { at: Date.now(), data });
+    return data;
+  } catch (err) {
+    if (hit) return hit.data;
+    throw err;
+  }
 }
 
 export function invalidate(key) {
@@ -106,7 +113,7 @@ export function originOf(req) {
 
 // ---------------------------------------------------------------- catalog ----
 export async function readContent() {
-  return cached("content", 15_000, async () => {
+  return cached("content", 30_000, async () => {
     const f = await ghGetFile(CONTENT_PATH);
     if (!f) return { updated: null, courses: {} };
     const j = JSON.parse(f.content);
@@ -116,7 +123,7 @@ export async function readContent() {
 }
 
 export async function readSubjectsFile() {
-  return cached("subjectsFile", 30_000, async () => {
+  return cached("subjectsFile", 60_000, async () => {
     const f = await ghGetFile(SUBJECTS_PATH);
     if (!f) return { updated: null, subjects: [] };
     try {
@@ -141,7 +148,7 @@ function normalizeOverlay(raw) {
 
 export async function readOverlay({ fresh = false } = {}) {
   if (fresh) invalidate("overlay");
-  return cached("overlay", 10_000, async () => {
+  return cached("overlay", 15_000, async () => {
     const f = await ghGetFile(OVERLAY_PATH);
     if (!f) return normalizeOverlay(null);
     try {

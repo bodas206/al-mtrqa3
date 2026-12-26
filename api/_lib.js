@@ -94,20 +94,33 @@ export function ghHeaders(token) {
 
 const AUTH_FAIL_STATUSES = new Set([401, 403]);
 
+// ETag cache: GitHub answers 304 Not Modified without charging the rate limit,
+// so warm instances revalidate cheaply instead of re-downloading whole files.
+const _etagCache = new Map(); // path -> { etag, content, sha }
+
 export async function ghGetFile(path) {
   const tokens = orderedTokens();
   if (tokens.length === 0) throw new Error("github get: no GITHUB_TOKEN configured");
+  const cached = _etagCache.get(path);
   let lastStatus = 0;
   for (const token of tokens) {
+    const headers = ghHeaders(token);
+    if (cached && cached.etag) headers["If-None-Match"] = cached.etag;
     const r = await fetch(`${GH}/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`, {
-      headers: ghHeaders(token),
+      headers,
       cache: "no-store",
     });
-    if (r.status === 404) { markGood(token); return null; }
+    if (r.status === 304 && cached) {
+      markGood(token);
+      return { content: cached.content, sha: cached.sha };
+    }
+    if (r.status === 404) { markGood(token); _etagCache.delete(path); return null; }
     if (r.ok) {
       markGood(token);
       const j = await r.json();
       const content = Buffer.from(j.content || "", "base64").toString("utf8");
+      const etag = r.headers.get("etag");
+      if (etag && j.sha) _etagCache.set(path, { etag, content, sha: j.sha });
       return { content, sha: j.sha };
     }
     lastStatus = r.status;
@@ -149,6 +162,7 @@ export async function ghPutFile(path, text, message) {
       });
       if (r.ok) {
         markGood(token);
+        _etagCache.delete(path);
         return (await r.json()).content?.sha || "";
       }
       const detail = (await r.text()).slice(0, 200);
@@ -246,7 +260,7 @@ function normalize(data) {
 // per-instance cache keeps that off GitHub's 5,000 req/h limit without making
 // admin edits feel stale.
 let _usersCache = { at: 0, data: null };
-const USERS_CACHE_MS = 15 * 1000;
+const USERS_CACHE_MS = 30 * 1000;
 
 export async function loadUsers() {
   const now = Date.now();
