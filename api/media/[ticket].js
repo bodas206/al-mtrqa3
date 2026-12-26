@@ -6,6 +6,10 @@ import { verifyTicket, readContent, readOverlay, findItem } from "../_mobile.js"
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const DRIVE_RE = /^[A-Za-z0-9_-]{10,}$/;
+// Native players follow 302s on their own and do not enforce CORP. Sending them
+// straight to Drive keeps video/PDF bytes off the Vercel function, so Fast
+// Origin Transfer stays tiny (the Hobby fair-use limit that blocked the team).
+const NATIVE_UA_RE = /RA7-Android|ExoPlayer|AndroidXMedia3|okhttp|CFNetwork|Dart|stagefright/i;
 
 function fail(res, code, text) {
   res.statusCode = code;
@@ -30,14 +34,21 @@ export default async function handler(req, res) {
     const driveId = String(found.file.drive_id || "");
     if (!DRIVE_RE.test(driveId)) return fail(res, 404, "not found");
 
+    const driveUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`;
+    const ua = String((req.headers && req.headers["user-agent"]) || "");
+    if (NATIVE_UA_RE.test(ua)) {
+      res.statusCode = 302;
+      res.setHeader("Location", driveUrl);
+      res.setHeader("Cache-Control", "no-store");
+      res.end();
+      return;
+    }
+
     const headers = { "User-Agent": UA };
     const range = req.headers && req.headers.range;
     if (range && /^bytes=\d*-\d*(,\s*\d*-\d*)?$/.test(String(range))) headers.Range = String(range);
 
-    const up = await fetch(
-      `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`,
-      { headers, redirect: "follow", cache: "no-store" }
-    );
+    const up = await fetch(driveUrl, { headers, redirect: "follow", cache: "no-store" });
     const ct = up.headers.get("content-type") || "application/octet-stream";
     if (up.status >= 400 || /text\/html/i.test(ct) || !up.body) return fail(res, 502, "upstream unavailable");
 
