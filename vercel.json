@@ -1,7 +1,7 @@
 {
   "version": 2,
   "cleanUrls": true,
-  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)data' ':(exclude).github' ':(exclude)tools' ':(exclude)README.md'",
+  "ignoreCommand": "exit 1",
   "rewrites": [
     { "source": "/api/auth/login", "destination": "/api/auth?mobileLogin=1" }
   ],
